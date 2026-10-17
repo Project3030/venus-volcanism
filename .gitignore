@@ -1,0 +1,9 @@
+# Downloaded and derived data (2.7 GB) - re-create with the screener scripts
+data/
+# Sharing package (a zip copy of files already in the repo)
+share/
+# Python / OS clutter
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
