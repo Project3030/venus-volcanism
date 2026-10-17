@@ -23,10 +23,10 @@ HOW:
      Then the Step 4a zone statistics are re-run without noisy ground.
 
 Outputs:
-  output/screener4b_noise_mask.png
-  data/kunapipi/c3_noise_mask.npz   (block lat/lon, ratio, noisy flag)
+  output/<target>/screener4b_noise_mask.png
+  data/<target>/c3_noise_mask.npz   (block lat/lon, ratio, noisy flag)
 
-Run: python3 screener4b_c3_noise_mask.py   (~75 s first time, ~10 s after)
+Run: python3 screener4b_c3_noise_mask.py --target kunapipi   (~75 s first time, ~10 s after)
 """
 import os
 import threading
@@ -40,7 +40,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-import screener4a_kunapipi_fullres as s4a
+import screener4a_fullres as s4a
 
 HERE = s4a.HERE
 R = s4a.R
@@ -141,7 +141,7 @@ def main():
 
     flat_before = imaged & topo & (slope < 1)
     flat_after = clean & topo & (slope < 1)
-    print(f"\nKunapipi 150 km zone:")
+    print(f"\n{s4a.NAME}, {s4a.ZONE_KM} km zone:")
     print(f"  imaged by C3 ................ {imaged[zone].mean():6.1%}")
     print(f"  ... of which noisy .......... {(imaged & px_noisy)[zone].mean():6.1%} of the zone "
           f"({(imaged & px_noisy)[zone].sum() / imaged[zone].sum():.0%} of imaged ground)")
@@ -199,10 +199,10 @@ def main():
     a.set_title(f"Clean blocks cluster; noisy ones form a tail ({noisy.sum() / (~np.isnan(ratio)).sum():.0%} of blocks)")
     a.legend()
 
-    fig.suptitle("Kunapipi Mons — Cycle 3 data-quality (noise) mask. Dashed circle = 150 km study zone",
+    fig.suptitle(f"{s4a.NAME} — Cycle 3 data-quality (noise) mask. Dashed circle = {s4a.ZONE_KM} km study zone",
                  fontsize=14)
     fig.tight_layout()
-    png = os.path.join(HERE, "output", "screener4b_noise_mask.png")
+    png = s4a.T.out("screener4b_noise_mask.png")
     fig.savefig(png, dpi=130, bbox_inches="tight")
     print(f"\nSaved {png}")
 

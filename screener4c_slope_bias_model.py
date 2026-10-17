@@ -34,10 +34,10 @@ CHECK: compute the real C3 − C1 difference at 600 m from the 75 m mosaics
 (clean C3 only, Step 4b mask), and see if it follows the prediction.
 
 Outputs:
-  output/screener4c_slope_bias.png
-  data/kunapipi/slope_bias.npz   (predicted/observed ΔdB on the DEM grid)
+  output/<target>/screener4c_slope_bias.png
+  data/<target>/slope_bias.npz   (predicted/observed ΔdB on the DEM grid)
 
-Run: python3 screener4c_slope_bias_model.py   (needs Steps 4a and 4b caches; ~10 s)
+Run: python3 screener4c_slope_bias_model.py --target kunapipi   (needs Steps 4a and 4b caches; ~10 s)
 """
 import os
 
@@ -46,17 +46,16 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-import screener4a_kunapipi_fullres as s4a
+import screener4a_fullres as s4a
 from screener4b_c3_noise_mask import load_pairs
 
 HERE = s4a.HERE
 R = s4a.R
 INCLINATION = 85.5   # Magellan mapping orbit inclination (deg)
 
-# BORESIGHT_INCIDENCE_ANGLE from GEOM.TAB (lat, deg). C1: orbits 909-926 (MG_0011);
-# C3: orbits 4508-4518 (MG_0122, MG_0101). Values are identical across the two tiles.
-INC_C1 = np.array([(-37.803, 28.75), (-35.833, 29.79), (-34.115, 30.72), (-32.234, 31.76)])
-INC_C3 = np.array([(-37.238, 15.68), (-36.007, 15.93), (-33.977, 16.39), (-32.750, 16.68)])
+# BORESIGHT_INCIDENCE_ANGLE from GEOM.TAB (lat, deg), per target: see targets/<name>.toml.
+INC_C1 = s4a.T.inc_c1
+INC_C3 = s4a.T.inc_c3
 
 BIAS_OK = 0.5        # |predicted fake change| below this (dB) counts as negligible
 
@@ -429,14 +428,14 @@ def main():
     a.set_yscale("log")
     a.set_xlabel("predicted fake change (dB)")
     a.set_ylabel("600 m pixels in the zone (log)")
-    a.set_title("How big is the slope bias around Kunapipi?")
+    a.set_title(f"How big is the slope bias around {s4a.NAME}?")
     a.legend(fontsize=8)
 
     fig.suptitle(f"{s4a.NAME} — predicted slope-induced brightness change between Cycle 1 "
                  f"({incidence(s4a.LAT0, INC_C1):.1f}°) and Cycle 3 ({incidence(s4a.LAT0, INC_C3):.1f}°). "
                  f"Dashed circle = {s4a.ZONE_KM} km zone", fontsize=13)
     fig.tight_layout()
-    png = os.path.join(HERE, "output", "screener4c_slope_bias.png")
+    png = s4a.T.out("screener4c_slope_bias.png")
     fig.savefig(png, dpi=130, bbox_inches="tight")
     print(f"\nSaved {png}")
 

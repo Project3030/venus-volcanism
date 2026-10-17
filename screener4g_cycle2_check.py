@@ -27,10 +27,10 @@ C2 and C3, with an uncertainty from same-size disks placed at random in the surr
   f = (C2 − C1) / (C3 − C1):  f ≈ 0 -> C2 looks like C1;  f ≈ 1 -> C2 looks like C3.
 
 Outputs:
-  output/screener4g_cycle2.png, output/screener4g_cycle2_chips.png, output/screener4g_cycle2.csv
-  data/kunapipi/c2/ (cached linemeta + fetched image lines)
+  output/<target>/screener4g_cycle2.png, output/<target>/screener4g_cycle2_chips.png, output/<target>/screener4g_cycle2.csv
+  data/<target>/c2/ (cached linemeta + fetched image lines)
 
-Run: python3 screener4g_cycle2_check.py   (first run downloads ~70 MB of line tables)
+Run: python3 screener4g_cycle2_check.py --target kunapipi   (first run downloads ~70 MB of line tables)
 """
 import csv
 import os
@@ -44,16 +44,15 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-import screener4a_kunapipi_fullres as s4a
+import screener4a_fullres as s4a
 
 HERE = s4a.HERE
 C2_DIR = os.path.join(s4a.CACHE, "c2")
 FBIDR = "https://pds-geosciences.wustl.edu/mgn/urn-nasa-pds-magellan_fbidr/data"
 R_FB = 6051800.0          # F-BIDR projection radius
-ORBITS = range(2735, 2772)
+ORBITS = s4a.T.c2_orbits     # Cycle 2 orbits covering the target (from the target file)
 CHIP_KM = 15              # half-width of the area fetched / aligned around each candidate
 RING_KM = (2, 8)          # surroundings for the contrast measurement (beyond the disk edge)
-INC = {"C1": 30.7, "C2": 25.2, "C3": 16.4}
 
 
 def orbit_dirs():
@@ -415,7 +414,7 @@ def fit_c2_alignment(o1, o3, c2raw, rlat, rlon, h, k2, inc2_tab, to_dn, dn_to_db
 def main():
     os.makedirs(C2_DIR, exist_ok=True)
     rng = np.random.default_rng(20261011)
-    cands = list(csv.DictReader(open(os.path.join(HERE, "output", "screener4f_candidates.csv"))))
+    cands = list(csv.DictReader(open(s4a.T.out("screener4f_candidates.csv"))))
     for c in cands:
         for k in ("lat", "lon_east", "area_km2", "peak_db"):
             c[k] = float(c[k])
@@ -441,7 +440,7 @@ def main():
     import screener4d_alignment_check as s4d
     to_dn = lambda db: np.where(np.isfinite(db), 5 * (db + 20) + 1, np.nan)
     dn_to_db = lambda dn: np.where(np.isfinite(dn), (dn - 1) / 5 - 20, np.nan)
-    inc2_tab = np.array([(-37.51, 25.24), (-33.88, 25.19), (-30.10, 25.13)])   # GEOM.TAB, MG_0091 C130S081
+    inc2_tab = s4a.T.inc_c2   # GEOM.TAB, from the target file
 
     # ---- A. Cycle 2 image over the whole box, on the Step 4d grid (raw C2 geometry)
     c2raw = build_c2_grid(orbits, rlat, rlon)
@@ -452,9 +451,10 @@ def main():
     # match broad brightness patterns (band-pass ~0.5–4 km) in 38 km windows. First a whole-box
     # cross-correlation finds the overall offset (it turned out to be ~2 km north-south, beyond a
     # normal window search), then windows measure what's left, which we fit with parallax on local
-    # relief toward the EAST at the theoretical cot(25.2°) plus a constant.
+    # relief toward the EAST at the theoretical cot(C2 incidence) plus a constant.
     h, _ = s4d.dem_height_on(rlat, rlon)
-    k2 = 1 / np.tan(np.radians(25.2))
+    inc2 = float(np.interp(s4a.LAT0, inc2_tab[:, 0], inc2_tab[:, 1]))   # 25.2° at Kunapipi
+    k2 = 1 / np.tan(np.radians(inc2))
     align_cache = os.path.join(C2_DIR, "c2_alignment.npz")
     if os.path.exists(align_cache):
         z_ = np.load(align_cache)
@@ -515,7 +515,7 @@ def main():
     show(("SURVIVES", "can't judge"), "Survivors (and can't-judge)")
     show(("topography",), "Controls: candidates already classified as small topography")
 
-    out_csv = os.path.join(HERE, "output", "screener4g_cycle2.csv")
+    out_csv = s4a.T.out("screener4g_cycle2.csv")
     keys = ["rank", "verdict", "sign", "lat", "lon", "area", "c2_cover", "c1", "c2", "c3", "d21", "d31",
             "s21", "s31", "s23", "sig13", "f", "c2_reading"]
     with open(out_csv, "w", newline="") as fh:
@@ -557,7 +557,7 @@ def main():
     a.legend()
     fig.suptitle(f"{s4a.NAME} — Cycle 2 (Aug 1991) as a third date for the C1–C3 candidates", fontsize=13)
     fig.tight_layout()
-    png = os.path.join(HERE, "output", "screener4g_cycle2.png")
+    png = s4a.T.out("screener4g_cycle2.png")
     fig.savefig(png, dpi=120, bbox_inches="tight")
 
     keep = [ch for ch in chips if ch[0]["verdict"] != "topography"]
@@ -583,8 +583,8 @@ def main():
                 axx.tick_params(labelsize=7)
         fig.suptitle(f"{s4a.NAME} — candidates in all three cycles (circle = candidate patch)", fontsize=11)
         fig.tight_layout()
-        fig.savefig(os.path.join(HERE, "output", "screener4g_cycle2_chips.png"), dpi=105, bbox_inches="tight")
-    print(f"\nSaved {png}\n      output/screener4g_cycle2_chips.png\n      {out_csv}")
+        fig.savefig(s4a.T.out("screener4g_cycle2_chips.png"), dpi=105, bbox_inches="tight")
+    print(f"\nSaved {png}\n      {s4a.T.out('screener4g_cycle2_chips.png')}\n      {out_csv}")
 
 
 if __name__ == "__main__":

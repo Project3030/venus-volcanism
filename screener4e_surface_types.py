@@ -25,11 +25,11 @@ HOW:
      are balanced (chance) or lopsided (worth a look).
 
 Outputs:
-  output/screener4e_surface_types.png
-  output/screener4e_candidates.csv
-  data/kunapipi/surface_types.npz
+  output/<target>/screener4e_surface_types.png
+  output/<target>/screener4e_candidates.csv
+  data/<target>/surface_types.npz
 
-Run: python3 screener4e_surface_types.py   (needs Steps 4a–4d caches; ~40 s)
+Run: python3 screener4e_surface_types.py --target kunapipi   (needs Steps 4a–4d caches; ~40 s)
 """
 import csv
 import os
@@ -40,7 +40,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-import screener4a_kunapipi_fullres as s4a
+import screener4a_fullres as s4a
 import screener4c_slope_bias_model as s4c
 
 HERE = s4a.HERE
@@ -85,7 +85,7 @@ def candidate_chips(cands, half_km=10, png=None, title="outlier patches on trust
     """Side-by-side aligned C1 / C3 radar chips around each candidate (for eyeballing)."""
     d = np.load(os.path.join(s4a.CACHE, "ortho_c1_c3.npz"))
     o1, o3, rlat, rlon = d["c1"].astype(np.float32), d["c3"].astype(np.float32), d["lat"], d["lon"]
-    png = png or os.path.join(HERE, "output", "screener4e_candidate_chips.png")
+    png = png or s4a.T.out("screener4e_candidate_chips.png")
     if not cands:
         return png
     fig, ax = plt.subplots(len(cands), 2, figsize=(9, 4.2 * len(cands)), squeeze=False)
@@ -243,7 +243,7 @@ def main():
               f"{'yes' if c['trustworthy'] else 'no ':5s}  {c['cls']}")
     for i, c in enumerate(cands, 1):
         c["rank"] = i
-    out_csv = os.path.join(HERE, "output", "screener4e_candidates.csv")
+    out_csv = s4a.T.out("screener4e_candidates.csv")
     with open(out_csv, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(cands[0]) if cands else ["sign"])
         w.writeheader()
@@ -342,7 +342,7 @@ def main():
     fig.suptitle(f"{s4a.NAME} — terrain-type correction and true change-detection noise floor",
                  fontsize=14)
     fig.tight_layout()
-    png = os.path.join(HERE, "output", "screener4e_surface_types.png")
+    png = s4a.T.out("screener4e_surface_types.png")
     fig.savefig(png, dpi=130, bbox_inches="tight")
     chips = candidate_chips([c for c in cands if c["trustworthy"]][:6])
     print(f"\nSaved {png}\n      {chips}\n      {out_csv}")

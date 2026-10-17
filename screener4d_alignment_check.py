@@ -30,10 +30,10 @@ HOW:
      and (ii) the fitted model, and re-measure the shifts on the test windows.
 
 Outputs:
-  output/screener4d_alignment.png
-  data/kunapipi/ortho_c1_c3.npz   (corrected images, for later steps)
+  output/<target>/screener4d_alignment.png
+  data/<target>/ortho_c1_c3.npz   (corrected images, for later steps)
 
-Run: python3 screener4d_alignment_check.py   (needs the 4a/4b caches; ~1–2 min)
+Run: python3 screener4d_alignment_check.py --target kunapipi   (needs the 4a/4b caches; ~1–2 min)
 """
 import os
 import warnings  # noqa: E401
@@ -44,7 +44,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-import screener4a_kunapipi_fullres as s4a
+import screener4a_fullres as s4a
 from screener4b_c3_noise_mask import load_pairs
 from screener4c_slope_bias_model import INC_C1, INC_C3, REF_Z, incidence, look_geometry
 
@@ -295,14 +295,14 @@ def main():
     ax.set_xlim(rlon[0], rlon[-1])
     ax.set_ylim(rlat[-1], rlat[0])
     fig.colorbar(sc, ax=ax, shrink=0.8, label="remaining misalignment (m)")
-    ax.set_title("Where the corrected images were checked (dashed = 150 km zone)")
+    ax.set_title(f"Where the corrected images were checked (dashed = {s4a.ZONE_KM} km zone)")
     ax.set_xlabel("Longitude (°E)")
     ax.set_ylabel("Latitude (°)")
 
     fig.suptitle(f"{s4a.NAME} — Cycle 1 / Cycle 3 alignment check (stereo-parallax correction)",
                  fontsize=14)
     fig.tight_layout()
-    png = os.path.join(HERE, "output", "screener4d_alignment.png")
+    png = s4a.T.out("screener4d_alignment.png")
     fig.savefig(png, dpi=130, bbox_inches="tight")
     print(f"\nSaved {png}")
 

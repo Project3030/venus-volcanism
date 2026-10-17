@@ -1,5 +1,6 @@
 """
-Screener Step 4a — Full-resolution slope check around Kunapipi Mons.
+Screener Step 4a — Full-resolution slope check around one target volcano.
+(Written for Kunapipi Mons; the target now comes from targets/<name>.toml.)
 
 WHY: Step 3 ranked Kunapipi Mons #1 among large volcanoes, but it judged
 flatness from 0.1° cells (~10 km). A cell's *median* slope can hide steep
@@ -14,23 +15,23 @@ beam hits it at (the "local incidence angle"), and that changes
 brightness. A north-south tilt barely changes that angle.
 
 HOW:
-  1. Cut a ~440 km box around the summit out of Herrick's swath3 DEM
-     (sinusoidal projection, central meridian 90°E, 600 m pixels).
+  1. Cut a ~440 km box around the summit out of the Herrick DEM swath named
+     in the target file (sinusoidal projection, 600 m pixels).
   2. Slope exactly as in Step 2b: mask junk → 3x3 smoothing → gradient →
      sinusoidal shear correction. Also keep the east-west tilt.
   3. Stream the matching patch of the USGS Left-Look (Cycle 1) and
      Stereo-Look (Cycle 3) radar mosaics at 300 m, for context and to
      know which DEM pixels Cycle 3 actually imaged. Cached after first run.
-  4. Statistics inside the 150 km study zone (same zone as Step 3):
+  4. Statistics inside the study zone (same zone as Step 3):
      area shares, slope vs distance from the summit, and the largest
      connected flat patches = candidate study sites.
 
-Outputs:
-  output/screener4a_kunapipi.png
-  output/screener4a_kunapipi_patches.csv
-  data/kunapipi/radar_c1.npz, radar_c3.npz   (cached radar crops)
+Outputs (<target> = the target's slug, e.g. kunapipi):
+  output/<target>/screener4a_fullres.png
+  output/<target>/screener4a_patches.csv
+  data/<target>/radar_c1.npz, radar_c3.npz   (cached radar crops)
 
-Run: python3 screener4a_kunapipi_fullres.py   (~2 min first time, ~5 s after)
+Run: python3 screener4a_fullres.py --target kunapipi   (~2 min first time, ~5 s after)
 """
 import csv
 import os
@@ -45,20 +46,22 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from target import T
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEM = os.path.join(HERE, "data", "herrick_dem", "swath3", "dem-combined.tif")
-CACHE = os.path.join(HERE, "data", "kunapipi")
+DEM = T.dem
+CACHE = T.cache
 MOSAIC = ("/vsicurl/https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/"
           "Venus_Magellan_{}_mosaic_global_75m.tif")
 
 R = 6051000.0
 Z_MIN, Z_MAX = 7000, 23500
-NAME = "Kunapipi Mons"
-LAT0, LON0 = -34.1772, 86.3813     # Hahn & Byrne 05-88 (from screener3_targets.csv)
-ZONE_KM = 150                      # Step 3 study-zone radius
-BOX_KM = 220                       # half-width of the box we cut out (zone + context)
+NAME = T.name
+LAT0, LON0 = T.lat, T.lon_east     # study-zone centre (catalogue point; see target file)
+ZONE_KM = T.zone_km                # Step 3 study-zone radius
+BOX_KM = T.box_km                  # half-width of the box we cut out (zone + context)
 RADAR_STEP = 4                     # keep every 4th 75 m pixel -> 300 m
-STEP3 = dict(c3_frac=0.858, topo_frac=0.786, flat_frac=0.635, median_slope=0.59)
+STEP3 = T.step3                    # Step 3 scores for this target (from screener3_targets.csv)
 
 
 def box_bounds():
@@ -195,7 +198,7 @@ def main():
     flat = imaged & topo & (slope < 1)
     n = zone.sum()
 
-    print(f"\n{NAME} — 150 km study zone, {n * px_km2:,.0f} km² ({n:,} DEM pixels of 600 m)")
+    print(f"\n{NAME} — {ZONE_KM} km study zone, {n * px_km2:,.0f} km² ({n:,} DEM pixels of 600 m)")
     print(f"                         Step 3 (0.1° cells)   Step 4a (600 m pixels)")
     print(f"  imaged by Cycle 3      {STEP3['c3_frac']:6.1%}               {imaged[zone].mean():6.1%}")
     print(f"  has stereo topography  {STEP3['topo_frac']:6.1%}               {topo[zone].mean():6.1%}")
@@ -243,7 +246,7 @@ def main():
     share = sizes[order[:3]].sum() / clean.sum()
     print(f"  The top 3 patches hold {share:.0%} of all the flat zone ground.")
 
-    out_csv = os.path.join(HERE, "output", "screener4a_kunapipi_patches.csv")
+    out_csv = T.out("screener4a_patches.csv")
     with open(out_csv, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(patches[0]))
         w.writeheader()
@@ -322,10 +325,10 @@ def main():
     a2.legend(loc="center right", fontsize=8)
     a.set_title("Steepness vs distance from the summit")
 
-    fig.suptitle(f"{NAME} ({-LAT0:.1f}°S, {LON0:.1f}°E) — full-resolution slope check. "
+    fig.suptitle(f"{NAME} ({T.where}) — full-resolution slope check. "
                  f"Dashed circle = {ZONE_KM} km study zone", fontsize=14)
     fig.tight_layout()
-    png = os.path.join(HERE, "output", "screener4a_kunapipi.png")
+    png = T.out("screener4a_fullres.png")
     fig.savefig(png, dpi=130, bbox_inches="tight")
     print(f"\nSaved {png}\n      {out_csv}")
 

@@ -1,0 +1,33 @@
+# Target settings for the Step 4 screener (screener4a ... screener4g).
+# Run any step with:  python3 screener4a_fullres.py --target kunapipi
+# Cached data goes to data/<slug>/, figures and tables to output/<slug>/.
+
+name = "Kunapipi Mons"
+slug = "kunapipi"                 # folder name; must match this file's name
+
+# Centre of the study zone. Hahn & Byrne (2023) catalogue point 05-88. Note: this is
+# ~52 km ESE of the true summit (see notes/session_2026-10-04_kunapipi_fullres.md).
+catalogue_id = "05-88"            # row in output/screener3_targets.csv (Step 3 scores)
+lat = -34.1772
+lon_east = 86.3813
+
+zone_km = 150                     # study-zone radius (Step 3)
+box_km = 220                      # half-width of the box cut out (zone + context)
+
+# Herrick stereo DEM swath covering the target (folder in data/herrick_dem/)
+dem_swath = "swath3"
+
+# Radar incidence angle vs latitude, [latitude, degrees], from the Magellan GEOM.TAB
+# tables (BORESIGHT_INCIDENCE_ANGLE). They should span the box in latitude; beyond the
+# table ends the angle is held at the end value (np.interp).
+[incidence]
+# C1: orbits 909-926, PDS volume MG_0011, tiles F35S083 / F35S090
+c1 = [[-37.803, 28.75], [-35.833, 29.79], [-34.115, 30.72], [-32.234, 31.76]]
+# C3: orbits 4508-4518, volumes MG_0122 and MG_0101 (identical values on both tiles)
+c3 = [[-37.238, 15.68], [-36.007, 15.93], [-33.977, 16.39], [-32.750, 16.68]]
+# C2: volume MG_0091, tile C130S081
+c2 = [[-37.51, 25.24], [-33.88, 25.19], [-30.10, 25.13]]
+
+# Cycle 2 (right-looking) F-BIDR orbits that cover the box: first and last, inclusive.
+[cycle2]
+orbits = [2735, 2771]

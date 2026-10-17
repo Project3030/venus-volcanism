@@ -207,16 +207,23 @@ Run in order from `/Users/kt/venus-volcanism/` with Python 3.11, rasterio, scipy
 
 ```
 screener1_c3_coverage.py → screener2a_download_dem.py → screener2b_slope_map.py → screener3_score_targets.py
-screener4a_kunapipi_fullres.py → screener4b_c3_noise_mask.py → screener4c_slope_bias_model.py
+```
+
+Step 4 runs per target. The settings (centre, zone, DEM swath, GEOM.TAB incidence tables, Cycle 2 orbits) are in
+`targets/kunapipi.toml`, and every Step 4 script takes `--target kunapipi`:
+
+```
+screener4a_fullres.py → screener4b_c3_noise_mask.py → screener4c_slope_bias_model.py
 screener4d_alignment_check.py → screener4c_slope_bias_model.py (re-run on aligned images)
 screener4e_surface_types.py → screener4f_topo_filter.py → screener4g_cycle2_check.py
 ```
 
-Key figures are in `output/`: `screener4a_kunapipi.png`, `screener4b_noise_mask.png`, `screener4c_slope_bias.png`,
+Key figures are in `output/kunapipi/`: `screener4a_fullres.png`, `screener4b_noise_mask.png`, `screener4c_slope_bias.png`,
 `screener4d_alignment.png`, `screener4e_surface_types.png`, `screener4f_topo_filter.png`, `screener4f_survivors.png`,
 `screener4g_cycle2.png`, `screener4g_cycle2_chips.png`.
 Candidate tables: `screener4e_candidates.csv`, `screener4f_candidates.csv`, `screener4g_cycle2.csv`. Random seeds
-20261010 (4f) and 20261011 (4g).
+20261010 (4f) and 20261011 (4g). (Until 2026-10-17 the scripts were Kunapipi-only and wrote to `output/`; the
+per-target version reproduces those results exactly, except the Cycle 2 table, which differs by ≤ 0.0002 dB.)
 
 ## 7. Next steps
 

@@ -31,11 +31,11 @@ HOW THE THRESHOLDS ARE SET (so we don't tune them on the very candidates we judg
   The same run gives the detection rate for real-sized flows.
 
 Outputs:
-  output/screener4f_topo_filter.png
-  output/screener4f_survivors.png        (chips of real candidates that survive the filter)
-  output/screener4f_candidates.csv
+  output/<target>/screener4f_topo_filter.png
+  output/<target>/screener4f_survivors.png        (chips of real candidates that survive the filter)
+  output/<target>/screener4f_candidates.csv
 
-Run: python3 screener4f_topo_filter.py   (needs Steps 4a–4e caches; ~3–5 min)
+Run: python3 screener4f_topo_filter.py --target kunapipi   (needs Steps 4a–4e caches; ~3–5 min)
 """
 import csv
 import os
@@ -47,7 +47,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-import screener4a_kunapipi_fullres as s4a
+import screener4a_fullres as s4a
 import screener4c_slope_bias_model as s4c
 import screener4e_surface_types as s4e
 
@@ -320,7 +320,7 @@ def main():
     print(f"\n  {n_topo} of {len(real)} flagged as small topography; "
           f"{len(real) - n_topo - len(survivors)} can't be judged (data gap); {len(survivors)} survive.")
 
-    out_csv = os.path.join(HERE, "output", "screener4f_candidates.csv")
+    out_csv = s4a.T.out("screener4f_candidates.csv")
     keys = ["rank", "sign", "area_km2", "peak_db", "peak_sigma", "lat", "lon_east", "dist_km", "slope_deg",
             "cls", "dip_ew", "dip_ns", "shape_r", "shape_pct", "edge", "edge_pct", "verdict"]
     with open(out_csv, "w", newline="") as f:
@@ -408,13 +408,13 @@ def main():
 
     fig.suptitle(f"{s4a.NAME} — small-topography filter, calibrated with planted fake flows", fontsize=14)
     fig.tight_layout()
-    png = os.path.join(HERE, "output", "screener4f_topo_filter.png")
+    png = s4a.T.out("screener4f_topo_filter.png")
     fig.savefig(png, dpi=120, bbox_inches="tight")
 
     if survivors:
-        s4e.candidate_chips(survivors, png=os.path.join(HERE, "output", "screener4f_survivors.png"),
+        s4e.candidate_chips(survivors, png=s4a.T.out("screener4f_survivors.png"),
                             title="candidates that survive the small-topography filter")
-    print(f"\nSaved {png}\n      {out_csv}" + ("\n      output/screener4f_survivors.png" if survivors else ""))
+    print(f"\nSaved {png}\n      {out_csv}" + ("\n      " + s4a.T.out("screener4f_survivors.png") if survivors else ""))
 
 
 if __name__ == "__main__":
