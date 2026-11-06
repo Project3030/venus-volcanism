@@ -15,9 +15,16 @@ WHAT WE FOUND (2026-10-10): the simple "6051 km sphere" model is wrong in two wa
       the measured height dependence matches theory (1.72 m per m) with no tuning.
   (b) On top of that, C3 sits a constant ~2.5 km further west of C1 (an orbit /
       processing registration offset between the cycles; cause unknown).
-So the correction is: parallax on local relief (theory slope, fixed) + one constant
-C3 offset fitted from the data. To keep the test honest, the offset is fitted on
-half the windows (checkerboard) and the result is judged on the OTHER half.
+So the correction is: parallax on local relief (theory slope, fixed) + a C3 offset
+fitted from the data. To keep the test honest, the offset is fitted on half the
+windows (checkerboard) and the result is judged on the OTHER half.
+
+UPDATE (2026-11-05, Sif Mons): the C3 offset is NOT one constant. It is constant within
+north-south strips (groups of C3 orbits) and jumps between them: at Sif the N-S part runs
+−1190 / −955 / −300 / +250 m strip by strip, beyond the old ±900 m search. So the N-S search
+is now ±3 km, and the offset at each point is the median of the nearest training windows,
+with east-west distance counted OFFSET_EW_WEIGHT times (so neighbours come from the same
+strip). One constant is still reported, and its test-window result printed for comparison.
 
 HOW:
   1. Average both mosaics to 300 m (linear power), then in ~19 km windows find the
@@ -50,9 +57,11 @@ from screener4c_slope_bias_model import INC_C1, INC_C3, REF_Z, incidence, look_g
 
 HERE = s4a.HERE
 R = s4a.R
-W, SX, SY = 64, 20, 3       # 300 m pixels: 64 px (19 km) windows; search ±20 px E-W, ±3 px N-S
+W, SX, SY = 64, 20, 10      # 300 m pixels: 64 px (19 km) windows; search ±20 px E-W, ±10 px N-S
 Z_CONF = 5.0                # match peak must stand this many sigmas above the background
 RELIEF_CANDIDATES = (30, 40, 50, 60, 70, 80, 100, 125, 150)   # km; chosen on training windows
+OFFSET_K = 7                # training windows whose median gives the local C3 offset
+OFFSET_EW_WEIGHT = 4.0      # east-west distance counts this many times (offsets change across strips)
 
 
 def dem_height_on(rlat, rlon):
@@ -75,10 +84,48 @@ def local_relief(h, rlat, km):
     return h - ndimage.gaussian_filter(h, sig, mode="nearest")
 
 
+def _offset_tree(tab):
+    from scipy.spatial import cKDTree
+    lat0 = np.radians(np.mean(tab[:, 0]))
+    xy = lambda la, lo: np.column_stack([np.radians(lo) * np.cos(lat0) * R * OFFSET_EW_WEIGHT, np.radians(la) * R])
+    return cKDTree(xy(tab[:, 0], tab[:, 1])), xy
+
+
+def local_offsets(tab, lat, lon, leave_one_out=False):
+    """Local C3 offset (east m, north m) at points (lat, lon): median of the OFFSET_K nearest
+    training windows in tab = rows of (lat, lon, offset east, offset north)."""
+    tree, xy = _offset_tree(tab)
+    k = OFFSET_K + (1 if leave_one_out else 0)
+    _, idx = tree.query(xy(np.ravel(lat), np.ravel(lon)), k)
+    if leave_one_out:
+        idx = idx[:, 1:]
+    return (np.median(tab[idx, 2], 1).reshape(np.shape(lat)),
+            np.median(tab[idx, 3], 1).reshape(np.shape(lat)))
+
+
+def offset_grids(tab, rlat, rlon, step=8):
+    """local_offsets on the full radar grid (computed every `step` pixels, then interpolated)."""
+    ri, cj = np.arange(0, len(rlat), step), np.arange(0, len(rlon), step)
+    la, lo = np.meshgrid(rlat[ri], rlon[cj], indexing="ij")
+    oe, on = local_offsets(tab, la, lo)
+    up = lambda g: np.array([np.interp(np.arange(len(rlon)), cj, row) for row in
+                             np.array([np.interp(np.arange(len(rlat)), ri, col) for col in g.T]).T],
+                            np.float32)
+    return up(oe), up(on)
+
+
+def offsets(d, rlat, rlon):
+    """C3 offset (east, north) to pass to orthorectify, from a saved ortho_c1_c3.npz."""
+    if "off_tab" in d:
+        return offset_grids(d["off_tab"], rlat, rlon)
+    return float(d["off_e"]), float(d["off_n"])           # caches made before 2026-11-05
+
+
 def orthorectify(img, rlat, rlon, h, theta_tab, off_e=0.0, off_n=0.0):
     """Resample one image so each pixel shows the ground at its true position.
-    h = height that causes parallax; (off_e, off_n) = extra constant offset (m) of where
-    this image displays features (e.g. C3 shows everything 2.5 km west -> off_e = -2500)."""
+    h = height that causes parallax; (off_e, off_n) = extra offset (m) of where this image
+    displays features (e.g. C3 shows everything 2.5 km west -> off_e = -2500): constants, or
+    arrays the shape of the image (see offset_grids)."""
     a = img.astype(np.float32)
     a[img == 0] = np.nan
     la = rlat[:, None] * np.ones((1, len(rlon)))
@@ -183,7 +230,8 @@ def main():
     good = (m_raw[:, 4] > Z_CONF) & (m_raw[:, 6] == 0)
 
     # Fit the model on TRAINING windows only: shift = −k·relief + offset, with k fixed by
-    # theory. The only choices are the reference-surface smoothing scale and the offset.
+    # theory. The only choices are the reference-surface smoothing scale and the offset, which
+    # varies strip by strip (local median of training windows; leave-one-out when choosing).
     blk = lambda a: a[:, :a.shape[1] // 4 * 4].reshape(a.shape[0], -1, 4).mean(2)
     at_w = lambda a, m: blk(a)[m[:, 7].astype(int) + W // 2, m[:, 8].astype(int) + W // 2]
     t = good & train
@@ -194,39 +242,48 @@ def main():
         x = at_w(rel, m_raw[t])
         free = np.polyfit(x, m_raw[t, 2], 1)[0]
         off = np.median(m_raw[t, 2] + k * x)
-        spread = np.std(m_raw[t, 2] - (-k * x + off))
+        tab = np.column_stack([m_raw[t, 0], m_raw[t, 1], m_raw[t, 2] + k * x, m_raw[t, 3]])
+        loc_e, _ = local_offsets(tab, tab[:, 0], tab[:, 1], leave_one_out=True)
+        spread = np.std(tab[:, 2] - loc_e)
         print(f"    {km:4d} km: free-fit slope {free:+.2f} m/m (theory {-k:+.2f}), "
               f"fixed-slope residual {spread:4.0f} m")
         if best is None or spread < best[0]:
-            best = (spread, km, rel, off)
-    _, RELIEF_KM, relief, off_e = best
-    off_n = np.mean(m_raw[t, 3])
-    print(f"  -> {RELIEF_KM} km. C3 shows features {off_e:+.0f} m east / {off_n:+.0f} m north of C1, "
-          f"beyond parallax on local relief")
+            best = (spread, km, rel, off, tab)
+    _, RELIEF_KM, relief, off_e, off_tab = best
+    off_n = np.median(m_raw[t, 3])
+    print(f"  -> {RELIEF_KM} km. Beyond parallax on local relief, C3 shows features on average {off_e:+.0f} m east / "
+          f"{off_n:+.0f} m north of C1;")
+    pe, pn = np.percentile(off_tab[:, 2], [10, 90]), np.percentile(off_tab[:, 3], [10, 90])
+    print(f"     strip by strip (10th–90th percentile of training windows): east {pe[0]:+.0f} to {pe[1]:+.0f} m, "
+          f"north {pn[0]:+.0f} to {pn[1]:+.0f} m")
+    grid_e, grid_n = offset_grids(off_tab, rlat, rlon)
 
     print("Orthorectifying ...")
     s1 = orthorectify(c1[:, 0, :], rlat, rlon, h, INC_C1)                      # naive sphere model
     s3 = orthorectify(c3[:, 0, :], rlat, rlon, h, INC_C3)
     o1 = orthorectify(c1[:, 0, :], rlat, rlon, relief, INC_C1)                 # fitted model
-    o3 = orthorectify(c3[:, 0, :], rlat, rlon, relief, INC_C3, off_e, off_n)
+    o3c = orthorectify(c3[:, 0, :], rlat, rlon, relief, INC_C3, off_e, off_n)    # one constant offset
+    o3 = orthorectify(c3[:, 0, :], rlat, rlon, relief, INC_C3, grid_e, grid_n)
     np.savez_compressed(os.path.join(s4a.CACHE, "ortho_c1_c3.npz"), c1=o1.astype(np.float16),
                         c3=o3.astype(np.float16), lat=rlat, lon=rlon, dem_gap=dem_gap,
-                        off_e=off_e, off_n=off_n, relief_km=RELIEF_KM)
+                        off_e=off_e, off_n=off_n, off_tab=off_tab, relief_km=RELIEF_KM)
 
     print("Matching corrected images ...")
     m_sph = match_windows(s1, s3, rlat, rlon, h)
+    m_con = match_windows(o1, o3c, rlat, rlon, h)
     m_ort = match_windows(o1, o3, rlat, rlon, h)
 
     print("\nResults on the held-out TEST windows (never used for fitting):")
     g_raw, f_raw = summarise("raw", m_raw, ~checkerboard(m_raw))
     g_sph, f_sph = summarise("sphere model", m_sph, ~checkerboard(m_sph))
+    g_con, _ = summarise("constant offset", m_con, ~checkerboard(m_con))
     g_ort, f_ort = summarise("fitted model", m_ort, ~checkerboard(m_ort))
 
     within = lambda g, d: np.mean(np.hypot(g[:, 2], g[:, 3]) <= d)
     print(f"\n  Share of test matches within 300 m (one 300 m pixel): raw {within(g_raw, 300):.0%}, "
-          f"sphere {within(g_sph, 300):.0%}, fitted {within(g_ort, 300):.0%}")
+          f"sphere {within(g_sph, 300):.0%}, constant {within(g_con, 300):.0%}, fitted {within(g_ort, 300):.0%}")
     print(f"  Share within 600 m:                                  raw {within(g_raw, 600):.0%}, "
-          f"sphere {within(g_sph, 600):.0%}, fitted {within(g_ort, 600):.0%}")
+          f"sphere {within(g_sph, 600):.0%}, constant {within(g_con, 600):.0%}, fitted {within(g_ort, 600):.0%}")
     print(f"  Typical remaining misalignment (fitted, robust spread): "
           f"{1.4826 * np.median(np.abs(g_ort[:, 2] - np.median(g_ort[:, 2]))):.0f} m E-W")
 

@@ -73,3 +73,45 @@ Noise threshold 1.29 (Kunapipi 1.22); 7% of the zone is noisy C3, almost all in 
    Kunapipi (30.7°/16.4°), so re-check the predicted bias.
 2. Get the Sulcanese flow coordinates and test that spot specifically.
 3. Then Toci Tholus (also maxwella; check its C2 the same way).
+
+---
+# Step 4d — C3 offset is strip-by-strip, not constant (affects Kunapipi too)
+- First Sif run: one constant offset left the WEST half (350.6–351.9°E) 600–800 m off (58% within 600 m).
+- Cause: the raw N-S shift in the west was pinned at −900 m = the edge of the ±3 px (±900 m) search. With ±10 px:
+  1,546 of 1,552 windows match. The N-S offset is a **staircase of N-S strips** (C3 orbit groups):
+  −1,190 m (349.75–350.3°E), −955 (350.6–351.55), ~−300 (351.6–353.1), ~+250 (353.15–353.3, narrow).
+- Fix in 4d: SY = 10; offset at each point = median of the 7 nearest TRAINING windows, east-west distance ×4
+  (`local_offsets`, `offset_grids`, saved as `off_tab` in ortho_c1_c3.npz; `offsets(d, …)` rebuilds it, with a
+  fallback for old constant-offset caches). 4c uses `s4d.offsets`. Relief scale chosen with leave-one-out offsets.
+- Sif result: relief scale 70 km; mean offset −3.15 km E / −0.69 km N; per strip E −3.37…−2.81 km, N −1.18…−0.24 km.
+  Checkerboard test: constant 86% / strip-local **100%** within 600 m (29 m spread — FLATTERED: test windows half-
+  overlap their neighbouring training windows).
+  **Honest test** (train on even 1° latitude bands, test windows ≥19 km inside odd bands, no shared pixels):
+  constant 22% ≤300 m / 89% ≤600 m; strip-local **87% ≤300 m / 100% ≤600 m**; E-W spread ~150 m either way
+  (the gain is N-S). Quote the band-test numbers, not the checkerboard ones.
+- ⚠️ **Kunapipi (control run, then cache restored):** N-S strip offsets +297…+1,233 m. The old ±900 m search
+  silently dropped windows beyond +900 m as edge hits, so "99% within 600 m" (2026-10-10) was measured only where
+  the constant fit. With the wide search: constant 87%, strip-local 100% within 600 m. In its most-offset strips,
+  Kunapipi C1/C3 were compared up to ~700 m out of line. Its null result probably stands (misalignment makes
+  false alarms rather than hiding change), but **Kunapipi 4c–4g should be re-run** with the new 4d. Its
+  `data/kunapipi/ortho_c1_c3.npz` and 4d figure were restored from backup so its saved results stay consistent.
+
+# Step 4c (Sif)
+- Incidence C1 44.6°, C3 31.0°, look azimuth 85.2°. Slope bias is ~1/3 of Kunapipi's: 1° toward the radar
+  +0.14 dB (Kunapipi +0.37), 3° +0.43, 5° +0.77.
+- Clean, judgeable zone ground: median |bias| 0.07 dB; 99.1% < 0.5 dB. 38% of the ground steeper than 1° still has
+  bias < 0.5 dB, so the 1° rule is stricter than needed at Sif.
+- Left-Look mosaic is genuine C1 here (1.9% identical samples). Overall C3−C1 calibration offset −1.54 dB.
+- Real C3−C1 spread (aligned, strip levels removed): 1.01 dB at 0.6 km, 0.36 dB at 3 km, 0.17 dB at 9 km
+  (Kunapipi before 4e: 0.61 / 0.33). Response to predicted slope bias only 0.06–0.11; the slope effect is too small to see.
+- ⚠️ The only predicted ≥1 dB streaks are thin N-S lines at ~351.2–351.4°E, on the weak DEM artefact band that
+  the seam mask misses. Treat predictions there as suspect.
+- The real-minus-predicted map is bluer west of the C3 gap and redder east of it (a level difference between the
+  orbit groups); 4e's terrain classes and strip leveling should absorb it, check.
+- A strong red/blue spot on the western flank at ~351.25°E, 21.7°N sits on that weak band. Watch it in 4e/4f.
+
+## Next
+1. 4e → 4f on Sif (4g skipped: no C2).
+2. Re-run Kunapipi 4c–4g with the strip-by-strip alignment.
+3. Consider tightening the DEM seam mask for the ~351.2°E band (e.g. a lower metre floor at Sif only).
+4. Sulcanese coordinates; Toci Tholus.

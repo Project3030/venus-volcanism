@@ -206,7 +206,7 @@ def _aligned_noise_mask(d, noisy, rlat, rlon):
     raw_mask = noisy["noisy"][bi[:, None], bj[None, :]].astype(np.uint8) + 1      # 1 clean, 2 noisy
     h, _ = s4d.dem_height_on(rlat, rlon)
     relief = s4d.local_relief(h, rlat, float(d["relief_km"]))
-    return s4d.orthorectify(raw_mask, rlat, rlon, relief, INC_C3, float(d["off_e"]), float(d["off_n"]))
+    return s4d.orthorectify(raw_mask, rlat, rlon, relief, INC_C3, *s4d.offsets(d, rlat, rlon))
 
 
 def _bin_to_dem(tf, cm, shape, rlat, rlon, o1, o3, ok):
