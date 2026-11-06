@@ -110,8 +110,56 @@ Noise threshold 1.29 (Kunapipi 1.22); 7% of the zone is noisy C3, almost all in 
   orbit groups); 4e's terrain classes and strip leveling should absorb it, check.
 - A strong red/blue spot on the western flank at ~351.25°E, 21.7°N sits on that weak band. Watch it in 4e/4f.
 
+# Step 4e (Sif)
+- 108,965 usable 600 m pixels. Slope response b = 0.12 (Muhleman = 1), so the slope effect is ~invisible at Sif.
+- Terrain-class offsets are small: +0.21 dB (darkest) … −0.32 dB (brightest rough); Kunapipi's were ~3x larger.
+- Noise floor (held-out squares, after correction): 0.97 / 0.44 / **0.33** / 0.24 / 0.16 dB at 0.6 / 1.8 / 3 / 5.4 / 9 km.
+  The terrain correction only gains 1–11% here (it's a small effect at these angles).
+- Beyond ±3σ at 3 km: 14 brighter, 13 darker (chance ≈ 6 each): balanced, heavy-tailed.
+- 6 patches ≥ 9 km², all on trustworthy ground, **all at 351.1–351.4°E** (57–114 km W/SW of the summit):
+  | # | sign | km² | peak | lat | lon°E |
+  |---|---|---|---|---|---|
+  | 1 | brighter in C3 | 14.4 | +2.80 dB (8.6σ) | 21.76 | 351.27 |
+  | 2 | brighter in C3 | 27.0 | +2.35 dB (7.2σ) | 21.68 | 351.26 |
+  | 3 | darker | 9.0 | −1.66 (5.1σ) | 20.80 | 351.37 |
+  | 4 | darker | 10.1 | −1.55 (4.8σ) | 20.83 | 351.30 |
+  | 5 | brighter | 10.4 | +1.46 (4.5σ) | 20.93 | 351.37 |
+  | 6 | darker | 13.0 | −1.36 (4.2σ) | 21.04 | 351.13 |
+
+## Checks on the 351.1–351.4°E cluster (scratch scripts in the session scratchpad `cand/`)
+- **Not misalignment:** a local C1/C3 shift search (±2.5 km N-S, ±2 km E-W) around each candidate finds the best
+  match at zero shift; 10–12 training windows within 25 km agree on the strip offset (−940…−1,090 m N-S).
+- **Not a noisy stripe:** per-0.1° longitude, the residual spread at 351.1–351.4°E (0.34–0.36 dB at 3 km) equals its
+  neighbours; only the rate of >3σ spots is higher (1.2–2.1% vs 0.1–0.8%). So: a few strong spots, not a band.
+- **#1 + #2 (41 km² together, western flank, ~58 km W of the summit):** the C3−C1 difference has sharp edges that
+  follow geological units (`output/sif/candidates_1_2_zoom.png`): a NW–SE tongue (351.15→351.30°E, 21.83→21.75°N, its SE end pointing toward the summit)
+  and a triangle (~351.22–351.30°E, 21.65–21.71°N). Both units are very dark in C1 and much less dark in C3
+  (C1 −2.0 dB, C3 −0.3 dB relative to a 19 km background).
+- **Not the "smooth lava dims at 44.6°" effect:** every other dark unit in the zone (even −9…−2 dB, darker than these)
+  brightens only +0.1…+0.2 dB in C3; only 0.17% of equally dark ground elsewhere reaches 3σ.
+- 4f shape-match: #1 at the 17th percentile, #2 at the 12th (C1 and C3 fine structure differ more than at random spots,
+  as a new deposit would). #3–#6: 58th–90th percentile (same structure in both, more like the noise tail).
+- **Caveats:** (a) it's on the weak DEM band ~351.2°E (doesn't matter much: b = 0.12, parallax errors ≪ a pixel);
+  (b) only one later image (no C2 at Sif); (c) a processing glitch in one C1 orbit over that unit can't be excluded
+  without checking the C1 F-BIDR orbit strips directly; (d) this is the same flank, same cycle pair and similar size
+  (~30 km²) as Sulcanese et al. (2024): it may simply be **re-finding their flow** (coordinates still to be checked).
+
+# Step 4f (Sif)
+- Planted fakes (240): detection 98% at ±3–4 dB, 88% at +2 dB, 73% at −2 dB (median 24 km²); ~60% at +2 dB / 47% at
+  −2 dB for 15 km² flows. Held-out survival 99%. Thresholds: E-W dipole > 0.50, shape %ile > 98 (edge test inactive: > 100).
+- **All 6 survive** (0 flagged as small topography). Expected: at Sif's angles the slope/topography signal is weak, so
+  the filter has little to remove. The E-W profile panel is empty because it only plots flagged candidates.
+- 4g skipped (no C2).
+
+## Verdict for Sif (screener level)
+Candidates #1–#2 are the strongest outliers in either target so far and pass every check we have. They are on the
+western flank, where Sulcanese et al. report a new C1→C3 flow. Best reading: **a probable real backscatter change,
+very likely the same flow**, not an independent discovery until compared with the paper's figure. #3–#6 are
+weaker (4–5σ, structure shared by both cycles) and consistent with the heavy noise tail.
+
 ## Next
-1. 4e → 4f on Sif (4g skipped: no C2).
-2. Re-run Kunapipi 4c–4g with the strip-by-strip alignment.
-3. Consider tightening the DEM seam mask for the ~351.2°E band (e.g. a lower metre floor at Sif only).
-4. Sulcanese coordinates; Toci Tholus.
+1. Get the Sulcanese et al. (2024) Sif figure and compare with candidates #1–#2 (21.65–21.83°N, 351.15–351.30°E).
+2. Check the C1 F-BIDR orbit strips over that spot for processing glitches (orbits ~461–492).
+3. Re-run Kunapipi 4c–4g with the strip-by-strip alignment.
+4. Consider tightening the DEM seam mask for the ~351.2°E band (e.g. a lower metre floor at Sif only).
+5. Toci Tholus.
