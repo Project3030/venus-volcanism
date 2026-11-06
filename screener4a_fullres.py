@@ -17,6 +17,9 @@ brightness. A north-south tilt barely changes that angle.
 HOW:
   1. Cut a ~440 km box around the summit out of the Herrick DEM swath named
      in the target file (sinusoidal projection, 600 m pixels).
+  1b. Mask stereo-DEM artefact bands (see dem_seam_mask): narrow N-S bands, tied to
+     the orbit-strip geometry, where the heights jitter ~10x more than the
+     surrounding plains. First found at Sif Mons (notes/session_2026-11-05_sif.md).
   2. Slope exactly as in Step 2b: mask junk → 3x3 smoothing → gradient →
      sinusoidal shear correction. Also keep the east-west tilt.
   3. Stream the matching patch of the USGS Left-Look (Cycle 1) and
@@ -53,6 +56,9 @@ DEM = T.dem
 CACHE = T.cache
 MOSAIC = ("/vsicurl/https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/"
           "Venus_Magellan_{}_mosaic_global_75m.tif")
+# The mosaics run from -180 to +180°E; targets use 0-360°E. A box east of 180°E is read at
+# lon - 360 and its longitudes are shifted back afterwards.
+MOSAIC_LON_SHIFT = 360.0 if T.lon_east > 180 else 0.0
 
 R = 6051000.0
 Z_MIN, Z_MAX = 7000, 23500
@@ -67,7 +73,21 @@ STEP3 = T.step3                    # Step 3 scores for this target (from screene
 def box_bounds():
     dlat = np.degrees(BOX_KM * 1000 / R)
     dlon = dlat / np.cos(np.radians(LAT0))
+    lo, hi = LON0 - dlon, LON0 + dlon
+    if not (0 <= lo and hi <= 180 or 180 <= lo and hi <= 360):
+        raise SystemExit(f"{NAME}: box crosses 0°E or 180°E, which the mosaic reader can't split yet")
     return LAT0 - dlat, LAT0 + dlat, LON0 - dlon, LON0 + dlon
+
+
+def mosaic_cols(tf, lon_min, lon_max):
+    """First/last mosaic column for a 0-360°E longitude range."""
+    return (int((R * np.radians(lon_min - MOSAIC_LON_SHIFT) - tf.c) / tf.a),
+            int((R * np.radians(lon_max - MOSAIC_LON_SHIFT) - tf.c) / tf.a))
+
+
+def mosaic_lons(tf, cols):
+    """0-360°E longitude of mosaic column centres."""
+    return np.degrees((tf.c + (cols + 0.5) * tf.a) / R) + MOSAIC_LON_SHIFT
 
 
 def gc_km(lat, lon):
@@ -101,7 +121,65 @@ def load_dem():
         win = win.round_offsets().round_lengths()
         z = src.read(1, window=win)
         tf = src.window_transform(win)
+    bad = dem_seam_mask(z, tf, cm)
+    z = np.where(bad, 0, z)            # 0 is below Z_MIN, so every step treats it as "no topography"
     return z, tf, cm
+
+
+SEAM_SLAB_DEG = 0.5      # latitude slab in which a band must be rough along its whole length
+SEAM_BIN_DEG = 0.02      # longitude bin width
+SEAM_FACTOR = 4.0        # a bin is a band if its roughness is > this x the slab's typical bin ...
+SEAM_MIN_M = 5.0         # ... and > this many metres (~0.5° of slope error over 600 m; smaller is harmless)
+SEAM_PAD_DEG = 0.04      # extra width masked either side of a flagged bin
+SEAM_LINK_BINS = 3       # a flag needs a flagged bin within this many bins in a neighbouring slab
+
+
+def dem_seam_mask(z, tf, cm, verbose=[True]):
+    """True where the stereo DEM has artefact bands.
+
+    Roughness = |second difference| of height along rows (m), the jitter of noisy stereo matching.
+    In each 0.5° latitude slab, take the median roughness in every 0.02° longitude bin. Real terrain
+    (a scarp, a summit) is rough in a few places along a bin; an artefact band is rough all the way
+    along it. Bins above SEAM_FACTOR x the slab's median bin and above SEAM_MIN_M are masked, padded by
+    SEAM_PAD_DEG. A flag must continue into a neighbouring slab (an artefact band runs for hundreds of km;
+    a caldera or scarp does not). Slab by slab, so the mask follows bands that drift with the orbit tracks."""
+    zf = np.where((z >= Z_MIN) & (z <= Z_MAX), z.astype(np.float32), np.nan)
+    rough = np.full(z.shape, np.nan, np.float32)
+    rough[:, 1:-1] = np.abs(zf[:, 2:] - 2 * zf[:, 1:-1] + zf[:, :-2])
+    rows, cols = np.indices(z.shape)
+    lat = np.degrees((tf.f + (rows + 0.5) * tf.e) / R)
+    lon = cm + np.degrees((tf.c + (cols + 0.5) * tf.a) / (R * np.cos(np.radians(lat))))
+    b = np.floor(lon / SEAM_BIN_DEG).astype(int)
+    slabs = np.arange(lat.min(), lat.max(), SEAM_SLAB_DEG)
+    flagged = set()                                    # (slab index, longitude bin)
+    for j, l0 in enumerate(slabs):
+        in_slab = (lat >= l0) & (lat < l0 + SEAM_SLAB_DEG)
+        med = {}
+        for k in np.unique(b[in_slab]):
+            v = rough[in_slab & (b == k)]
+            v = v[np.isfinite(v)]
+            if v.size >= 20:
+                med[k] = np.median(v)
+        if len(med) < 10:
+            continue
+        typical = np.median(list(med.values()))
+        flagged |= {(j, k) for k, m in med.items() if m > max(SEAM_FACTOR * typical, SEAM_MIN_M)}
+    # A band runs on: keep a flag only if the slab above or below is flagged within SEAM_LINK_BINS.
+    # This drops single-slab hits such as a caldera rim (Kunapipi) that are real terrain.
+    keep = {(j, k) for j, k in flagged
+            if any((j + dj, k + dk) in flagged for dj in (-1, 1) for dk in range(-SEAM_LINK_BINS, SEAM_LINK_BINS + 1))}
+    bad = np.zeros(z.shape, bool)
+    for j, k in keep:
+        l0 = slabs[j]
+        lo_, hi_ = k * SEAM_BIN_DEG - SEAM_PAD_DEG, (k + 1) * SEAM_BIN_DEG + SEAM_PAD_DEG
+        bad |= (lat >= l0) & (lat < l0 + SEAM_SLAB_DEG) & (lon >= lo_) & (lon < hi_)
+    bands = [round((k + 0.5) * SEAM_BIN_DEG, 1) for _, k in keep]
+    if verbose[0]:
+        valid = np.isfinite(zf)
+        print(f"  DEM artefact bands: {(bad & valid).sum() / max(valid.sum(), 1):.1%} of valid DEM pixels masked"
+              + (f", around {', '.join(f'{x:.1f}' for x in sorted(set(bands)))}°E" if bands else ""))
+        verbose[0] = False
+    return bad
 
 
 def slope_maps(z, tf, cm):
@@ -140,8 +218,7 @@ def load_radar(look):
         tf = src.transform
     r0 = int((tf.f - R * np.radians(lat_max)) / -tf.e)
     r1 = int((tf.f - R * np.radians(lat_min)) / -tf.e)
-    c0 = int((R * np.radians(lon_min) - tf.c) / tf.a)
-    c1 = int((R * np.radians(lon_max) - tf.c) / tf.a)
+    c0, c1 = mosaic_cols(tf, lon_min, lon_max)
     rows = list(range(r0, r1, RADAR_STEP))
 
     local = threading.local()
@@ -155,7 +232,7 @@ def load_radar(look):
     with ThreadPoolExecutor(16) as ex:
         img = np.stack(list(ex.map(read_row, rows)))
     lat = np.degrees((tf.f + (np.array(rows) + 0.5) * tf.e) / R)
-    lon = np.degrees((tf.c + (np.arange(c0, c1, RADAR_STEP) + 0.5) * tf.a) / R)
+    lon = mosaic_lons(tf, np.arange(c0, c1, RADAR_STEP))
     os.makedirs(CACHE, exist_ok=True)
     np.savez_compressed(path, img=img, lat=lat, lon=lon)
     return img, lat, lon

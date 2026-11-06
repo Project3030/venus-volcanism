@@ -62,8 +62,7 @@ def load_pairs(look):
         tf = src.transform
     r0 = int((tf.f - R * np.radians(lat_max)) / -tf.e)
     r1 = int((tf.f - R * np.radians(lat_min)) / -tf.e)
-    c0 = int((R * np.radians(lon_min) - tf.c) / tf.a)
-    c1 = int((R * np.radians(lon_max) - tf.c) / tf.a)
+    c0, c1 = s4a.mosaic_cols(tf, lon_min, lon_max)
     rows = list(range(r0, r1, 4))
     local = threading.local()
 
@@ -76,7 +75,7 @@ def load_pairs(look):
     with ThreadPoolExecutor(24) as ex:
         img = np.stack(list(ex.map(read_pair, rows)))
     lat = np.degrees((tf.f + (np.array(rows) + 0.5) * tf.e) / R)
-    lon = np.degrees((tf.c + (np.arange(c0, c1) + 0.5) * tf.a) / R)
+    lon = s4a.mosaic_lons(tf, np.arange(c0, c1))
     os.makedirs(s4a.CACHE, exist_ok=True)
     np.savez_compressed(path, img=img, lat=lat, lon=lon)
     return img, lat, lon

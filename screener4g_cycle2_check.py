@@ -50,6 +50,9 @@ HERE = s4a.HERE
 C2_DIR = os.path.join(s4a.CACHE, "c2")
 FBIDR = "https://pds-geosciences.wustl.edu/mgn/urn-nasa-pds-magellan_fbidr/data"
 R_FB = 6051800.0          # F-BIDR projection radius
+if s4a.T.c2_orbits is None:
+    raise SystemExit(f"{s4a.T.name}: Cycle 2 never imaged this target (no [cycle2] in its settings file), "
+                     "so there is no third date to check. Step 4g skipped.")
 ORBITS = s4a.T.c2_orbits     # Cycle 2 orbits covering the target (from the target file)
 CHIP_KM = 15              # half-width of the area fetched / aligned around each candidate
 RING_KM = (2, 8)          # surroundings for the contrast measurement (beyond the disk edge)

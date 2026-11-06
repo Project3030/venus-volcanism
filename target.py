@@ -36,9 +36,9 @@ class Target:
     box_km: float
     dem_swath: str
     inc_c1: np.ndarray        # (n, 2) table: latitude, incidence angle (deg)
-    inc_c2: np.ndarray
+    inc_c2: np.ndarray | None # None when Cycle 2 never imaged the target (no [cycle2] section)
     inc_c3: np.ndarray
-    c2_orbits: range
+    c2_orbits: range | None
     step3: dict               # Step 3 scores: c3_frac, topo_frac, flat_frac, median_slope
 
     @property
@@ -92,15 +92,17 @@ def load(slug):
         c = tomllib.load(f)
     if c["slug"] != slug:
         raise ValueError(f"{path}: slug = {c['slug']!r} does not match the file name")
-    first, last = c["cycle2"]["orbits"]
+    has_c2 = "cycle2" in c
+    if has_c2:
+        first, last = c["cycle2"]["orbits"]
     return Target(
         name=c["name"], slug=slug, catalogue_id=c["catalogue_id"],
         lat=float(c["lat"]), lon_east=float(c["lon_east"]),
         zone_km=c["zone_km"], box_km=c["box_km"], dem_swath=c["dem_swath"],
         inc_c1=_inc_table(c["incidence"]["c1"], "c1", slug),
-        inc_c2=_inc_table(c["incidence"]["c2"], "c2", slug),
+        inc_c2=_inc_table(c["incidence"]["c2"], "c2", slug) if has_c2 else None,
         inc_c3=_inc_table(c["incidence"]["c3"], "c3", slug),
-        c2_orbits=range(first, last + 1),
+        c2_orbits=range(first, last + 1) if has_c2 else None,
         step3=_step3_scores(c["catalogue_id"]),
     )
 
