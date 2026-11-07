@@ -1,7 +1,7 @@
 # A slope-, alignment- and terrain-corrected Magellan C1–C3 change search at Kunapipi Mons, Venus
 
-*Citizen-science technical report, October 2026. Scripts and logs are in `/Users/kt/venus-volcanism/`
-(screener steps 1–3, 4a–4g; session notes 2026-09-26, 2026-10-04, 2026-10-10).*
+*Citizen-science technical report, October 2026; November 2026 update added below the Summary. Scripts and logs are
+in `/Users/kt/venus-volcanism/` (screener steps 1–3, 4a–4g; session notes 2026-09-26, 2026-10-04, 2026-10-10, 2026-11-05).*
 
 ## Summary
 
@@ -15,7 +15,7 @@ large volcano in our global screen for "trustworthy" C1/C3 ground. The pipeline 
 - removes per-strip calibration levels and terrain-type angular-response offsets
 - screens outliers with a small-topography filter whose thresholds come only from 240 planted synthetic flows
 
-On 47,100 km² of trustworthy ground (67% of the zone), the corrected 3 km noise floor is 0.47 dB (robust σ). The
+*(October run; see the November update below for the re-run numbers.)* On 47,100 km² of trustworthy ground (67% of the zone), the corrected 3 km noise floor is 0.47 dB (robust σ). The
 detector recovers ±3–4 dB changes of 10–40 km² 90–98% of the time, and ±2 dB changes 31–46% of the time. Of 17 outlier
 patches on trustworthy ground, 11 are classified as unresolved small topography and 1 can't be judged. Of the
 remaining 5, two are topographic by inspection and three are faint (+2 dB), diffuse and at the detection limit, with
@@ -25,6 +25,25 @@ C3-only brightenings consistent with steep-incidence returns from unusually smoo
 **We find no convincing evidence of surface change at Kunapipi between 1990 and 1992.**
 The dominant false-alarm source in C1–C3 comparisons is sub-DEM-resolution topography, which supports the case for
 requiring morphological, not purely radiometric, evidence.
+
+## Update, November 2026: re-run with per-strip C3 offsets
+
+> **The conclusion is unchanged: no convincing evidence of surface change at Kunapipi.** Sections 3–4 below describe the October run and keep its candidate numbering. This section gives the corrected numbers.
+
+**What changed.** At Sif Mons we found that the C3−C1 offset beyond local-relief parallax isn't constant. It steps between N-S orbit strips (C3 orbit groups). The October Step 4d searched only ±900 m N-S and silently dropped windows beyond that as edge hits. At Kunapipi the strip offsets are +0.30 to +1.23 km N-S (E-W −2.46 to −1.82 km), so the "99% within 600 m" in §3.5 was measured only where the constant offset already fitted. In the most-offset strips, C1 and C3 were compared up to ~700 m out of line. Step 4d now searches ±3 km N-S and uses a local offset at each point (median of the 7 nearest training windows, E-W distance weighted ×4). Held-out: constant offset 54% ≤ 300 m / 87% ≤ 600 m; per-strip **99% / 100%**, 35 m E-W spread. (This is a checkerboard holdout, which is mildly optimistic; at Sif, a stricter latitude-band holdout gave 87% / 100%.)
+
+| | October | November re-run |
+|---|---|---|
+| Real C3−C1 spread at 3 km after alignment (4c) | 0.58 dB | 0.56 dB |
+| Noise floor after all corrections, 0.6 / 1.8 / 3 / 5.4 / 9 km (4e) | 1.16 / 0.60 / 0.47 / 0.32 / 0.23 dB | 1.10 / 0.59 / **0.45** / 0.33 / 0.24 dB |
+| Blocks beyond ±3σ (bright / dark) | 28 / 70 | 35 / 64 |
+| Outlier patches ≥ 9 km² (on trustworthy ground) | 26 (17) | 26 (18), mostly the same places |
+| Planted flows found, +4 / +3 / +2 / −2 / −3 dB | 98 / 94 / 46 / 31 / 90% | 96 / 88 / 54 / 35 / 83% |
+| Filter thresholds re-derived from fakes; held-out fake survival | 91% | 89% |
+| Small topography / can't judge / survive (4f) | 11 / 1 / 5 | **15 / 2 / 1** |
+| Survivor(s) vs Cycle 2 (4g) | 3 faint ones "C2 like C1" | the 1 survivor (−33.47°, 87.77°E, +2.1 dB; October #14) "C2 like C1"; the 2 can't-judge are inconclusive |
+
+The surviving patch is October's #14. October's #9 and #15 are now flagged by the re-derived filter thresholds. The Cycle 2 alignment is unchanged and still the weakest step (35% within 600 m). Outputs in `output/kunapipi/` are from the November re-run. The same pipeline has since run on Sif Mons, where it independently recovered the new flow reported by Sulcanese et al. (2024), and on Toci Tholus (no change); see `writeups/three_targets_summary.pdf`.
 
 ## 1. Context
 
@@ -112,7 +131,7 @@ exceeds 3σ. "Trustworthy" means |pred| < 0.5 dB and slope < 2°. Each candidate
 Thresholds are the 98th percentiles of these scores on half of the detected planted flows (240 irregular flows,
 10–40 km², +4/+3/+2/−2/−3 dB, with the full pipeline re-run). They're validated on the other half.
 
-## 4. Results
+## 4. Results (October run; see the November update after the Summary)
 
 **Noise floor** (robust σ of block means on held-out squares, after all corrections):
 
@@ -228,12 +247,13 @@ per-target version reproduces those results exactly, except the Cycle 2 table, w
 ## 7. Next steps
 
 1. Generalise the pipeline (target constants, DEM swath selection, per-target alignment fit) and apply it to Toci
-   Tholus and Anala Mons. Check whether the 2.1 km C3 offset and the 50 km reference scale are site-specific.
+   Tholus and Anala Mons. *Done for Toci Tholus and Sif Mons (Nov 2026). The C3 offset is site- and strip-specific, and
+   the reference scale ranges 50–150 km. Anala Mons is still to do.*
 2. Improve the topography filter with finer topography (e.g. Herrick tie-point heights) or radarclinometry.
 3. Look for the cause of the noisy C3 segments in the per-orbit F-BIDR metadata.
 4. Refine the C2 alignment per orbit (the residuals are bimodal), extend the slope model to right-looking geometry, and
    add a steep-incidence smooth-surface term (e.g. a Hagfors-type quasi-specular component) to the terrain model.
-5. Re-image the watch-list patches (#9, #14, #15) with VERITAS/EnVision.
+5. Re-image the watch-list patches (#9, #14, #15; October numbering) with VERITAS/EnVision.
 
 ## References
 

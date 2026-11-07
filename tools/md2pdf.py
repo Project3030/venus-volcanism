@@ -84,7 +84,7 @@ def convert(md_path, pdf_path, footer):
     width = doc.width
     story, i = [], 0
     split_row = lambda l: [c.strip() for c in l.strip().strip("|").split("|")]
-    is_block = lambda l: bool(re.match(r"\s*(#|- |\d+\. |\||```|!\[)", l))
+    is_block = lambda l: bool(re.match(r"\s*(#|- |\d+\. |\||```|!\[|> )", l))
     while i < len(lines):
         l = lines[i]
         if not l.strip():
@@ -114,6 +114,19 @@ def convert(md_path, pdf_path, footer):
             story += [FitImage(path, w, h, reserve), Spacer(1, 3), caption]
             story.append(Spacer(1, 6))
             i += 1
+            continue
+        if l.startswith("> "):                          # callout: consecutive "> " lines in a shaded box
+            quote = []
+            while i < len(lines) and lines[i].startswith(">"):
+                quote.append(lines[i][1:].strip())
+                i += 1
+            box = Table([[Paragraph(inline(" ".join(quote)), ParagraphStyle("q", parent=BASE, spaceAfter=0))]],
+                        colWidths=[width], style=[
+                            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#eef5fb")),
+                            ("LINEBEFORE", (0, 0), (0, -1), 2.5, ACCENT), ("LEFTPADDING", (0, 0), (-1, -1), 9),
+                            ("RIGHTPADDING", (0, 0), (-1, -1), 8), ("TOPPADDING", (0, 0), (-1, -1), 6),
+                            ("BOTTOMPADDING", (0, 0), (-1, -1), 6)])
+            story += [box, Spacer(1, 8)]
             continue
         if l.startswith("```"):
             j = i + 1
