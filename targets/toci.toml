@@ -1,0 +1,36 @@
+# Target settings for the Step 4 screener (screener4a ... screener4g).
+# Run any step with:  python3 screener4a_fullres.py --target toci
+# Cached data goes to data/<slug>/, figures and tables to output/<slug>/.
+
+name = "Toci Tholus"
+slug = "toci"                     # folder name; must match this file's name
+
+# Centre of the study zone. Hahn & Byrne (2023) catalogue point 05-107 (Step 3 rank #2 of the large
+# volcanoes by flat-ground share: 62%). ~470 km NE of Sif Mons, on the same DEM swath.
+catalogue_id = "05-107"           # row in output/screener3_targets.csv (Step 3 scores)
+lat = 29.5043
+lon_east = 355.3007
+
+zone_km = 119                     # study-zone radius = the volcano's radius (Step 3: diam 237 km, capped at 150)
+box_km = 190                      # half-width of the box cut out (zone + ~70 km context, as for Sif/Kunapipi)
+
+# Herrick stereo DEM swath covering the target (folder in data/herrick_dem/).
+# maxwella reaches ~358°E at 28–30°N and ~356°E at 31.5°N; 74–89% of the box rows have heights.
+dem_swath = "maxwella"
+
+# Radar incidence angle vs latitude, [latitude, degrees], from the Magellan GEOM.TAB tables
+# (BORESIGHT_INCIDENCE_ANGLE). The full-res MIDR archive has no 30°N tile at this longitude,
+# so the tables stop at ~27.8°N; beyond the table ends np.interp holds the end value, so the
+# rows above 28°N are added by hand:
+[incidence]
+# C1: orbits ~493-505 (late Sep 1990), volume MG_0006 tile F25N357 up to 27.8°N. The C1 look-angle
+# plan is the same at every longitude (at 28°N: 42.8-43.0° at 35, 85, 330 and 355°E), so the 29.9 and
+# 32.1°N rows are borrowed from MG_0001 F30N332 (orbits 376-413).
+c1 = [[22.079, 44.53], [23.922, 44.10], [26.061, 43.53], [27.789, 43.01], [29.914, 42.29], [32.059, 41.51]]
+# C3: orbits ~4079-4099 (Feb 1992), volume MG_0124 tile F25N357 up to 27.2°N. The C3 plan differs between
+# longitudes (~24° at 30°N near 85 and 160°E), so nothing can be borrowed; the last two rows are a straight-
+# line EXTRAPOLATION of the measured +0.25°/degree trend (22.5-27.2°N), good to a few tenths of a degree.
+c3 = [[22.473, 31.23], [24.077, 31.65], [26.066, 32.14], [27.225, 32.43], [29.5, 32.99], [32.0, 33.61]]
+# No C2: over this longitude (orbits ~2219-2330, 24 May - 7 Jun 1991) Cycle 2 was right-looking and
+# imaged only the far south (south-pole campaign); its left-looking orbits end at 2218 (~341°E).
+# So there is no [cycle2] section and Step 4g is skipped for this target.
