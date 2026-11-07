@@ -1,4 +1,4 @@
-# Session 2026-11-07 — Toci Tholus set-up, Steps 4a–4b
+# Session 2026-11-07 — Toci Tholus, Steps 4a–4f
 
 ## Target file: `targets/toci.toml`
 - Hahn & Byrne 05-107: 29.50°N, 355.30°E, diameter 237 km → zone radius 119 km (Step 3 rule: radius, capped at 150).
@@ -30,7 +30,39 @@
 Noise threshold 1.34 (Sif 1.29, Kunapipi 1.22). Only 2.5% of the zone is noisy C3. Flat + clean C3 + topo: **54.8%**
 (Sif 34.5%, Kunapipi ~59%).
 
+## Step 4d
+- Parallax is small here (theory 0.45 m/m, 399 m at the median height): the angle difference is only ~9°.
+- Relief scale 150 km (top of the range: with weak parallax the choice hardly matters). C3 offset −2.76 km E / +0.04 km N;
+  strips E −3.03…−2.53 km, N −0.61…+0.31 km (a smaller N-S staircase than Sif/Kunapipi).
+- Held-out (checkerboard): constant 49% ≤300 m / 78% ≤600 m; strip-local **100% / 100%**, 26 m E-W spread.
+
+## Step 4c
+- C1 42.4°, C3 33.0° (extrapolated), look azimuth 84.8°. 1° toward the radar = **+0.09 dB** (Sif 0.14, Kunapipi 0.37).
+- 99.0% of clean judgeable ground has |predicted bias| < 0.25 dB; 99th percentile 0.25 dB. Slope is a non-issue at Toci,
+  so the C3 extrapolation error (a few tenths of a degree) doesn't matter.
+- Calibration offset −0.59 dB. Real C3−C1 spread at 3 km **0.23 dB** (Sif 0.36, Kunapipi 0.56).
+
+## Step 4e
+- 91,941 usable pixels; b = 0.44. Noise floor 0.87 / 0.34 / **0.23** / 0.14 / **0.09 dB** at 0.6 / 1.8 / 3 / 5.4 / 9 km:
+  the quietest target by far (half of Kunapipi). Terrain classes gain nothing here.
+- Beyond ±3σ at 3 km: 5 brighter / 13 darker (chance ~5 each).
+- Only 4 patches ≥ 9 km², all darker in C3, all 16–20 km from the summit on the brightest/roughest class (B5/R3):
+  #1 29.38/355.43 (23.8 km², −1.47 dB), #2 29.37/355.24 (19.8, −1.14) trustworthy; #3, #4 on slopes 3.0°/1.6° (not).
+- Chips: #1 and #2 sit on bright E-W fracture lines/scarps south of the summit, present in both cycles, just dimmer in C3.
+
+## Step 4f
+- Planted fakes: detected **96–100% at ±2 to ±4 dB** (median ~24 km²): the best sensitivity of any target.
+  Held-out survival 88%. Thresholds: E-W dipole > 0.44, shape %ile > 89, edge %ile > 91.
+- **Both trustworthy candidates flagged as topography** (shape 100th / edge 100th percentile: they ARE the fracture walls).
+  **0 survivors.** 4g skipped (no C2).
+
+## Verdict for Toci
+**No change detected between Sep 1990 and Feb 1992**, with the best sensitivity so far: a new 20–25 km² flow changing
+brightness by ±2 dB anywhere on trustworthy ground (~55% of the zone) would have been found ~96–100% of the time.
+Caveat: only one later date (no C2), and ~45% of the zone (DEM gaps/bands, C1 gap strips, steep summit) isn't covered.
+
 ## Next
-1. Toci 4d → 4c → 4e → 4f (4g skipped).
+1. Write up the three-target comparison (Kunapipi null, Sif = Sulcanese flow re-found, Toci null) as a summary.
 2. Sif: consider tightening the DEM seam mask for the ~351.2°E band.
 3. Optional: Niobe Planitia (Sulcanese et al.) as a second blind validation.
+4. Pipeline weak spot: C2 alignment (35% ≤600 m at Kunapipi).
