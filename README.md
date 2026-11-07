@@ -8,10 +8,11 @@ by comparing NASA Magellan radar images from Cycle 1 (1990–91) and Cycle 3 (19
   `python3 screener4a_fullres.py --target kunapipi`. Settings live in `targets/<name>.toml` (read by `target.py`).
 - `stage*`: early exploratory scripts (July 2026), kept for history.
 - `notes/`: session logs and paper reviews.
-- `writeups/`: Kunapipi Mons results (plain-language and technical).
+- `writeups/`: three-target summary (`three_targets_summary.md/.pdf`) and the October Kunapipi reports.
 - `output/`: Steps 1–3 figures; `output/<target>/`: Step 4 figures and candidate tables.
 
 `data/` is not in git (≈2.7 GB). The scripts download it from NASA PDS and USGS.
 
-**Status (Oct 2026):** Kunapipi Mons complete — no convincing change between Nov 1990 and Mar 1992,
-with measured detection limits. Step 4 is now reusable per target; next: Sif Mons and Toci Tholus.
+**Status (Nov 2026):** three targets done (see `writeups/three_targets_summary.pdf`).
+Kunapipi Mons and Toci Tholus: no convincing change, with measured detection limits. Sif Mons: the
+strongest signal is the new flow published by Sulcanese et al. (2024), found without being told where to look.

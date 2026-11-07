@@ -1,4 +1,4 @@
-"""Minimal Markdown -> PDF for the Kunapipi write-ups (headings, paragraphs, lists, tables, code, inline marks)."""
+"""Minimal Markdown -> PDF for the write-ups (headings, paragraphs, lists, tables, code, images, inline marks)."""
 import os
 import re
 import sys
@@ -11,7 +11,8 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import (KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle)
+from reportlab.platypus import (Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle)
+from reportlab.lib.utils import ImageReader
 
 FD = os.path.join(os.path.dirname(matplotlib.__file__), "mpl-data", "fonts", "ttf")
 pdfmetrics.registerFont(TTFont("DV", os.path.join(FD, "DejaVuSans.ttf")))
@@ -45,6 +46,19 @@ def inline(t):
     return t
 
 
+class FitImage(Image):
+    """An image that shrinks (down to 60%) to fit the space left on the page, keeping room for its caption."""
+    def __init__(self, path, width, height, reserve):
+        super().__init__(path, width=width, height=height)
+        self.w0, self.h0, self.reserve = width, height, reserve
+
+    def wrap(self, aw, ah):
+        room = ah - self.reserve
+        f = 1.0 if room >= self.h0 else (room / self.h0 if room >= 0.6 * self.h0 else 1.0)
+        self.drawWidth, self.drawHeight = self.w0 * f, self.h0 * f
+        return self.drawWidth, self.drawHeight
+
+
 def table(rows, width):
     header, body = rows[0], rows[2:]
     ncol = len(header)
@@ -66,11 +80,11 @@ def table(rows, width):
 def convert(md_path, pdf_path, footer):
     lines = open(md_path, encoding="utf-8").read().splitlines()
     doc = SimpleDocTemplate(pdf_path, pagesize=letter, leftMargin=0.9 * inch, rightMargin=0.9 * inch,
-                            topMargin=0.8 * inch, bottomMargin=0.8 * inch, title=footer, author="Kunapipi citizen-science project")
+                            topMargin=0.8 * inch, bottomMargin=0.8 * inch, title=footer, author="Venus volcanism citizen-science project")
     width = doc.width
     story, i = [], 0
     split_row = lambda l: [c.strip() for c in l.strip().strip("|").split("|")]
-    is_block = lambda l: bool(re.match(r"\s*(#|- |\d+\. |\||```)", l))
+    is_block = lambda l: bool(re.match(r"\s*(#|- |\d+\. |\||```|!\[)", l))
     while i < len(lines):
         l = lines[i]
         if not l.strip():
@@ -84,6 +98,21 @@ def convert(md_path, pdf_path, footer):
                 story.append(Table([[""]], colWidths=[width], rowHeights=[2],
                                    style=[("LINEBELOW", (0, 0), (-1, -1), 1.2, ACCENT)]))
                 story.append(Spacer(1, 6))
+            i += 1
+            continue
+        m = re.match(r"!\[(.*)\]\((.+)\)\s*$", l.strip())
+        if m:                                            # image: scaled to page width, caption below
+            path = os.path.join(os.path.dirname(md_path), m.group(2))
+            iw, ih = ImageReader(path).getSize()
+            w = width
+            h = w * ih / iw
+            if h > 7.2 * inch:
+                h, w = 7.2 * inch, 7.2 * inch * iw / ih
+            cap = ParagraphStyle("cap", parent=BASE, textColor=MUTED, fontSize=8.8, leading=12)
+            caption = Paragraph(inline(m.group(1)), cap)
+            reserve = caption.wrap(width, 1e6)[1] + 6
+            story += [FitImage(path, w, h, reserve), Spacer(1, 3), caption]
+            story.append(Spacer(1, 6))
             i += 1
             continue
         if l.startswith("```"):
