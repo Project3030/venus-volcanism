@@ -1,4 +1,4 @@
-# Session 2026-11-05 — Sif Mons set-up and Step 4a
+# Session 2026-11-05/07 — Sif Mons (Steps 4a–4f, paper comparison)
 
 ## Target file: `targets/sif.toml`
 - Centre = Hahn & Byrne 05-94 (21.78°N, 351.85°E). It sits ON the summit caldera in the radar (better than
@@ -157,9 +157,47 @@ western flank, where Sulcanese et al. report a new C1→C3 flow. Best reading: *
 very likely the same flow**, not an independent discovery until compared with the paper's figure. #3–#6 are
 weaker (4–5σ, structure shared by both cycles) and consistent with the heavy noise tail.
 
+# 2026-11-07 — Compared with Sulcanese et al. (2024) Supplementary Information
+Title: "Evidence of ongoing volcanic activity on Venus revealed by Magellan radar", Nature Astronomy 8, 973–982,
+doi:10.1038/s41550-024-02272-1. KT has the SI PDF (`~/Downloads/Sulcanese2024_Venus_SupplementaryInfo.pdf`, 17 pp.).
+- The SI gives no coordinates, but **Supp. Fig. 3** (flow-direction analysis) maps the Sif flow on a ~65 km-wide C1 image.
+  Same scene as our `output/sif/candidates_1_2_zoom.png`: dark triangle top-left, dark NW-SE tongue, pale rounded blocks,
+  and a small bright ring with a hook at ~70% across / ~70–75% down (≈ 21.62°N, 351.35°E in our frame).
+  Their change mask runs from that ring NW into the dark tongue (≈ 21.62–21.80°N, 351.2–351.35°E): **it covers our
+  candidates #1 and #2.** (Match by landmarks, by eye; their figure has no grid.)
+- **Supp. Fig. 1 histograms agree in sign:** inside their mask C1 −2.86 dB, C3 −0.10; outside C1 +2.01, C3 +0.57.
+  Mask relative to surroundings: C1 −4.9 dB, C3 −0.7 dB (ours: −2.0 / −0.3 at 3 km, after class offsets).
+  Ours is weaker because of 3 km averaging and the terrain-class correction.
+- Their Sif incidence angles (Supp. Tables 1–4): **C1 44.8°, C3 30.6°**; ours from GEOM.TAB: 44.6° / 31.0°. ✓
+- Their flow-direction analysis says the flow runs roughly WNW (downslope), consistent with the tongue pointing away
+  from the summit.
+
+**Conclusion:** the screener independently recovered the published Sif Mons flow as its strongest signal, without
+being told where to look. A good blind validation of Steps 4a–4f. #1–#2 are not a new discovery; #3–#6 (south, 4–5σ)
+are not in the paper and look like the noise tail. The C1 F-BIDR glitch check is no longer a priority (the paper's
+team saw the same change in their own processing).
+
+# 2026-11-07 — Kunapipi 4c–4g re-run with strip-by-strip alignment
+Done with the new 4d (local strip offsets, ±3 km N-S search); 4g C2 caches deleted and rebuilt.
+- **4d:** reference scale 50 km; mean C3 offset −2.15 km E / +0.56 km N; strips E −2.46…−1.82, N +0.30…+1.23 km.
+  Held-out (checkerboard; flattered, see Sif): constant 54% ≤300 m / 87% ≤600 m; strip-local **99% / 100%**; 35 m E-W spread.
+- **4c:** calibration offset +1.49 dB; 96.7% of clean ground has |predicted slope bias| < 0.5 dB; slope response 0.24–0.32;
+  real C3−C1 spread 0.56 dB at 3 km (Oct: 0.58).
+- **4e:** b = 0.42; noise floor 1.10 / 0.59 / **0.45** / 0.33 / 0.24 dB at 0.6 / 1.8 / 3 / 5.4 / 9 km (Oct: 0.47 at 3 km).
+  Beyond ±3σ: 35 brighter / 64 darker (Oct pattern: dark-heavy). 26 patches, 18 on trustworthy ground (Oct: 17), mostly
+  the same places (e.g. #1 −34.44/87.16, #2 −34.78/86.03, #3 −34.00/85.42 all as before).
+- **4f:** fakes detected 96% (+4 dB), 88% (+3), 54% (+2), 35% (−2), 83% (−3); held-out survival 89%. Thresholds: E-W
+  dipole > 0.66, shape %ile > 77, edge %ile > 91. **15 topography, 2 can't judge, 1 survives** (#11, −33.47°/87.77°E,
+  +2.1 dB = Oct #14). (Oct: 11 / 1 / 5.)
+- **4g:** C2 alignment unchanged (+0.34 km E / +2.1 km N; held-out only 35% ≤600 m, as in Oct). Survivor #11 → **C2 like
+  C1** (C2−C1 +0.20 ± 0.79, C2−C3 −1.52 ± 0.68); can't-judge #14, #17 → inconclusive. Controls (15 topography): 7 like C1,
+  7 inconclusive, 1 neither.
+
+**Verdict unchanged: no confirmed change at Kunapipi.** The October misalignment (up to ~700 m in some strips) did not
+create or hide candidates; the null result stands with the corrected alignment. Outputs in `output/kunapipi/` replaced.
+
 ## Next
-1. Get the Sulcanese et al. (2024) Sif figure and compare with candidates #1–#2 (21.65–21.83°N, 351.15–351.30°E).
-2. Check the C1 F-BIDR orbit strips over that spot for processing glitches (orbits ~461–492).
-3. Re-run Kunapipi 4c–4g with the strip-by-strip alignment.
-4. Consider tightening the DEM seam mask for the ~351.2°E band (e.g. a lower metre floor at Sif only).
-5. Toci Tholus.
+1. Consider tightening the DEM seam mask for the ~351.2°E band at Sif (e.g. a lower metre floor at Sif only).
+2. Toci Tholus (maxwella swath; check its C2 coverage first).
+3. Optional: the Niobe Planitia site from Sulcanese et al. as a second blind validation (C1/C3 and C2).
+4. Weak spot in the pipeline: the C2 alignment (35% within 600 m). Worth improving before relying on 4g anywhere.
