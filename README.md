@@ -13,6 +13,8 @@ by comparing NASA Magellan radar images from Cycle 1 (1990–91) and Cycle 3 (19
 
 `data/` is not in git (≈2.7 GB). The scripts download it from NASA PDS and USGS.
 
-**Status (Nov 2026):** three targets done (see `writeups/three_targets_summary.pdf`).
-Kunapipi Mons and Toci Tholus: no convincing change, with measured detection limits. Sif Mons: the
-strongest signal is the new flow published by Sulcanese et al. (2024), found without being told where to look.
+**Status (Nov 2026):** four targets done (see `writeups/three_targets_summary.pdf` and `notes/session_2026-11-08_niobe.md`).
+Kunapipi Mons and Toci Tholus: no convincing change, with measured detection limits. Sif Mons and western Niobe
+Planitia: the strongest bright survivors are the change areas published by Sulcanese et al. (2024), found without
+being told where to look and checked against the authors' open change masks (`tools/paper_mask_compare.py`,
+`output/paper_mask_compare.png`). Whether those changes are new lava or a viewing-angle effect is still open.

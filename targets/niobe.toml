@@ -1,0 +1,38 @@
+# Target settings for the Step 4 screener (screener4a ... screener4g).
+# Run any step with:  python3 screener4a_fullres.py --target niobe
+# Cached data goes to data/<slug>/, figures and tables to output/<slug>/.
+
+name = "Niobe Planitia (W)"
+slug = "niobe"                    # folder name; must match this file's name
+
+# Second blind-validation site: western Niobe Planitia, where Sulcanese et al. (2024, Nature Astronomy)
+# report a ~45 km² new flow (bright sinuous lineations running NE). Their paper gives no coordinates.
+# The zone is centred on the FOOTPRINT of their published C1 image (Zenodo record 10875314,
+# C1_dB_Niobe.tif: 20.91-21.59°N, 91.15-91.83°E, ~67 x 71 km). Their change MASK was deliberately not
+# opened until Steps 4a-4f had finished, so the search inside the zone is blind.
+# Not a catalogue volcano (a plain dotted with small shields), so there are no Step 3 scores.
+catalogue_id = ""
+lat = 21.25
+lon_east = 91.49
+
+zone_km = 100                     # ~3x the published scene's half-width, so the scene is a small part of the zone
+box_km = 170                      # zone + 70 km context, as for the other targets
+
+# Herrick stereo DEM swath 3 covers 84-96°E (same swath as Kunapipi).
+dem_swath = "swath3"
+
+# Radar incidence angle vs latitude, [latitude, degrees], from the Magellan GEOM.TAB tables
+# (BORESIGHT_INCIDENCE_ANGLE). The paper quotes C1 44.8°, C3 25.3°, C2 24.9° here.
+[incidence]
+# C1: orbits ~978-990 (Dec 1990), MG_0015 F20N097 and MG_0120 F25N089 (orbits 950-999).
+c1 = [[17.92, 45.21], [19.95, 44.87], [21.95, 44.46], [22.67, 44.31], [23.96, 43.98], [26.04, 43.43]]
+# C3: orbits ~4566-4580 (May 1992), MG_0098 F20N097, MG_0125 F25N089 and F20N080. Measured at 77-97°E,
+# all within 0.02° of each other at the same latitude, so nothing is extrapolated.
+c3 = [[17.86, 25.51], [19.85, 25.38], [21.81, 25.20], [22.69, 25.11], [24.17, 24.94], [26.14, 24.66]]
+# C2: right-looking (opposite side), orbits 2713-2741 at 77-82°E (MG_0087 F20N080) give 24.87-24.92°; the paper
+# quotes 24.9° here. The angle barely changes with latitude.
+c2 = [[17.80, 24.87], [19.92, 24.89], [21.92, 24.91], [22.29, 24.92]]
+
+# Cycle 2 (right-looking) F-BIDR orbits that cover the box (scan 2026-11-08: 2778-2798, 7-10 Aug 1991).
+[cycle2]
+orbits = [2778, 2798]

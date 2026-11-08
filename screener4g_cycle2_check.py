@@ -571,8 +571,9 @@ def main():
             sub = (np.abs(sl - c["lat"]) < np.degrees(9000 / s4a.R))
             subc = (np.abs(so - c["lon_east"]) < np.degrees(9000 / s4a.R) / np.cos(np.radians(c["lat"])))
             ext = [so[subc][0], so[subc][-1], sl[sub][-1], sl[sub][0]]
-            for k, (img, nm) in enumerate(((a1, "C1 ~Nov 1990 (from W, 31°)"), (a2, "C2 Aug 1991 (from E, 25°)"),
-                                          (a3, "C3 Mar 1992 (from W, 16°)"))):
+            i1, i2, i3 = (np.interp(c["lat"], t[:, 0], t[:, 1]) for t in (s4a.T.inc_c1, s4a.T.inc_c2, s4a.T.inc_c3))
+            for k, (img, nm) in enumerate(((a1, f"C1 1990 (from W, {i1:.0f}°)"), (a2, f"C2 1991 (from E, {i2:.0f}°)"),
+                                          (a3, f"C3 1992 (from W, {i3:.0f}°)"))):
                 ch = img[np.ix_(sub, subc)]
                 v = ch[np.isfinite(ch)]
                 axx = ax[r_, k]

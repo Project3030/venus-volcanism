@@ -76,6 +76,8 @@ def _inc_table(rows, label, slug):
 
 
 def _step3_scores(catalogue_id):
+    if not catalogue_id:      # target not centred on a catalogue volcano (e.g. a site from a paper)
+        return {k: float("nan") for k in ("c3_frac", "topo_frac", "flat_frac", "median_slope")}
     path = os.path.join(HERE, "output", "screener3_targets.csv")
     with open(path) as f:
         for row in csv.DictReader(f):
@@ -96,14 +98,14 @@ def load(slug):
     if has_c2:
         first, last = c["cycle2"]["orbits"]
     return Target(
-        name=c["name"], slug=slug, catalogue_id=c["catalogue_id"],
+        name=c["name"], slug=slug, catalogue_id=c.get("catalogue_id", ""),
         lat=float(c["lat"]), lon_east=float(c["lon_east"]),
         zone_km=c["zone_km"], box_km=c["box_km"], dem_swath=c["dem_swath"],
         inc_c1=_inc_table(c["incidence"]["c1"], "c1", slug),
         inc_c2=_inc_table(c["incidence"]["c2"], "c2", slug) if has_c2 else None,
         inc_c3=_inc_table(c["incidence"]["c3"], "c3", slug),
         c2_orbits=range(first, last + 1) if has_c2 else None,
-        step3=_step3_scores(c["catalogue_id"]),
+        step3=_step3_scores(c.get("catalogue_id", "")),
     )
 
 
