@@ -110,6 +110,6 @@ Noise threshold 1.32. 3.4% of the zone is noisy C3, mostly along strip edges. Fl
     only from the west. Opposite look directions also flip which way slopes face the radar.
 
 ## Next
-1. Improve C2 handling: per-orbit brightness levelling of the C2 strips and better C2 alignment. Then re-test Niobe #3/#4.
+1. ~~Improve C2 handling~~ Done 2026-11-09 (`session_2026-11-09_cycle2_fix.md`): #4 now reads "C2 like C1", #3 leans that way.
 2. Update the three-target summary to four targets (and the share package).
 3. Optional: run the paper's own difference image through our 4e statistics, for a like-for-like comparison of noise floors.

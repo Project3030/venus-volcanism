@@ -22,6 +22,14 @@ to the east — at the theoretical cot(25.2°) = 2.12 m per m, plus one constant
 training windows and checked on held-out windows. (Matching chips one at a time failed: C1 and
 C2 look too different from opposite sides for small windows to lock on.)
 
+FIXES 2026-11-09 (found at Niobe, where the first run was too noisy to decide anything):
+  1. Brightness levelling. Each C2 strip brightens ~6 dB from its west edge to its east edge; overlapping
+     strips made sharp seams in the mosaic. Each strip's own cross-track profile is now removed, then
+     whole strips are levelled against each other where they overlap. C1/C3 are not used for this.
+  2. Place-by-place alignment. After parallax + constant offset, what's left varies across the box
+     (each orbit has its own small position error), so, as Step 4d does for C3, the offset is the
+     local median of nearby training windows. Niobe held-out: 75% -> 99% within 600 m.
+
 MEASURE: each candidate's brightness contrast (disk vs a 2–8 km surrounding ring, in dB) in C1,
 C2 and C3, with an uncertainty from same-size disks placed at random in the surroundings.
   f = (C2 − C1) / (C3 − C1):  f ≈ 0 -> C2 looks like C1;  f ≈ 1 -> C2 looks like C3.
@@ -126,16 +134,69 @@ def c2_samples(orbits, lat0, lon0, half_km):
     return np.concatenate(out) if out else np.zeros((0, 4))
 
 
+def cross_track_profile(img, ok):
+    """Brightness (dB) vs image column, from the strip itself: the median over all lines of each column,
+    smoothed with a cubic. Terrain averages out over hundreds of km of strip; what's left is the
+    instrument's cross-track ramp. Returned with zero median so it only reshapes, not re-levels."""
+    db = np.where(ok, to_db(img.astype(float)), np.nan)
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        med = np.nanmedian(db, 0)
+    n = ok.sum(0)
+    cols = np.arange(img.shape[1])
+    use = n > max(50, 0.2 * n.max())
+    if use.sum() < 50:
+        return np.zeros(img.shape[1])
+    prof = np.polyval(np.polyfit(cols[use], med[use], 3, w=np.sqrt(n[use])), cols)
+    return prof - np.median(prof[use])
+
+
+def orbit_offsets(per, min_cells=30):
+    """Per-orbit brightness offsets (dB) from overlaps between strips, by least squares on the median
+    difference of every overlapping pair (mean offset fixed at 0). C1 is not used, so the levelling
+    can't 'remove' a real C1-to-C2 change."""
+    O = sorted(per)
+    rows, rhs, wts = [], [], []
+    for a_i, a in enumerate(O):
+        for b_i in range(a_i + 1, len(O)):
+            b = O[b_i]
+            m = np.isfinite(per[a]) & np.isfinite(per[b])
+            if m.sum() < min_cells:
+                continue
+            r = np.zeros(len(O))
+            r[a_i], r[b_i] = 1, -1
+            rows.append(r)
+            rhs.append(np.median(per[a][m] - per[b][m]))
+            wts.append(np.sqrt(m.sum()))
+    rows.append(np.ones(len(O)))      # sum of offsets = 0
+    rhs.append(0.0)
+    wts.append(100.0)
+    A, y, w = np.array(rows), np.array(rhs), np.array(wts)
+    x = np.linalg.lstsq(A * w[:, None], y * w, rcond=None)[0]
+    resid = (A[:-1] @ x - y[:-1])
+    return dict(zip(O, x)), resid
+
+
 def build_c2_grid(orbits, rlat, rlon):
     """Mean C2 brightness (dB) in each cell of the Step 4d grid (rows = rlat, ~300 m apart; cols = rlon),
-    raw C2 geometry. Each orbit's lines over the box are fetched with one range request (cached)."""
-    path = os.path.join(C2_DIR, "c2_grid_raw.npy")
+    raw C2 geometry. Each orbit's lines over the box are fetched with one range request (cached).
+
+    LEVELLING (added 2026-11-09): every Cycle 2 F-BIDR strip gets ~5-6 dB brighter from its west edge to
+    its east edge (found at Niobe; the stripes in the first 4g chips). Where two strips overlap, one
+    strip's bright edge lies on the other's dark edge, so the mosaic had sharp seams. We (1) remove each
+    strip's own cross-track profile (cross_track_profile) and (2) then level whole strips against each
+    other from their overlaps (orbit_offsets). Neither step uses C1 or C3."""
+    path = os.path.join(C2_DIR, "c2_grid_levelled.npz")
     if os.path.exists(path):
-        return fill_column_gaps(np.load(path).astype(np.float32))
+        z = np.load(path)
+        return fill_column_gaps(z["g"].astype(np.float32)), z["orbit"]
     H, W = len(rlat), len(rlon)
     dr, dc = rlat[1] - rlat[0], rlon[1] - rlon[0]
     s_p = np.zeros(H * W)
     n_p = np.zeros(H * W)
+    best_n = np.zeros(H * W)
+    orbit_id = np.zeros(H * W, np.int32)
     lat_lo, lat_hi = rlat[-1] - 0.01, rlat[0] + 0.01
     def one(item):
         o, (base, lon_c, lm) = item
@@ -149,22 +210,47 @@ def build_c2_grid(orbits, rlat, rlon):
     with ThreadPoolExecutor(8) as ex:
         results = [r for r in ex.map(one, orbits.items()) if r]
     cols = np.arange(512)
+    CR, CC = 4, 16                        # 1.2 km cells for the strip-overlap levelling
+    h2, w2 = H // CR, W // CC
+    prepared, per = [], {}
     for o, l0, l1, img, lat, lon_c, lm in results:
         la = lat[l0:l1, None] * np.ones((1, 512))
         lo = lon_c + np.degrees((lm[l0:l1, 5, None] + cols[None, :]) * 75 /
                                 (R_FB * np.cos(np.radians(lat[l0:l1, None]))))
         ok = (img > 0) & (img < 252)
+        prof = cross_track_profile(img, ok)
+        db = to_db(img.astype(float)) - prof[None, :]
         i = np.round((la[ok] - rlat[0]) / dr).astype(int)
         j = np.round((lo[ok] - rlon[0]) / dc).astype(int)
         inb = (i >= 0) & (i < H) & (j >= 0) & (j < W)
-        idx = i[inb] * W + j[inb]
-        p = 10 ** (to_db(img[ok][inb].astype(float)) / 10)
+        if not inb.any():
+            continue
+        i, j, v = i[inb], j[inb], db[ok][inb]
+        prepared.append((o, i, j, v, prof))
+        ci = np.minimum(i // CR, h2 - 1) * w2 + np.minimum(j // CC, w2 - 1)
+        s = np.bincount(ci, 10 ** (v / 10), minlength=h2 * w2)
+        n = np.bincount(ci, minlength=h2 * w2)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            per[o] = np.where(n > 20, 10 * np.log10(s / n), np.nan)
+    off, resid = orbit_offsets(per)
+    ramps = [p.max() - p.min() for *_, p in prepared]
+    print(f"  levelling: cross-track ramp per strip {np.median(ramps):.1f} dB (range {min(ramps):.1f}-{max(ramps):.1f}) "
+          f"removed; strip offsets {min(off.values()):+.2f} to {max(off.values()):+.2f} dB, overlap misfit "
+          f"{np.median(np.abs(resid)):.2f} dB (median)")
+    for o, i, j, v, _ in prepared:
+        idx = i * W + j
+        p = 10 ** ((v - off[o]) / 10)
         s_p += np.bincount(idx, p, minlength=H * W)
-        n_p += np.bincount(idx, minlength=H * W)
+        cnt = np.bincount(idx, minlength=H * W)
+        n_p += cnt
+        better = cnt > best_n
+        orbit_id[better] = o
+        best_n[better] = cnt[better]
     with np.errstate(invalid="ignore", divide="ignore"):
         g = (10 * np.log10(s_p / n_p)).reshape(H, W).astype(np.float32)
-    np.save(path, g)
-    return fill_column_gaps(g)
+    orbit_id = orbit_id.reshape(H, W)
+    np.savez_compressed(path, g=g, orbit=orbit_id)
+    return fill_column_gaps(g), orbit_id
 
 
 def fill_column_gaps(g):
@@ -398,19 +484,32 @@ def fit_c2_alignment(o1, o3, c2raw, rlat, rlon, h, k2, inc2_tab, to_dn, dn_to_db
     print(f"  -> {rkm} km; total C2 offset {off_e:+.0f} m E / {off_n:+.0f} m N beyond parallax")
     # radar to the east: displacement is toward the east -> pass negative height to the left-look routine
     c2 = s4d.orthorectify(to_dn(c2raw), rlat, rlon, -relief, inc2_tab, off_e, off_n)
+    m_const = coarse_match(o1, dn_to_db(c2), rlat, rlon, h)
+    test_c = ~coarse_checkerboard(m_const) & conf(m_const)
+    # What's left varies from place to place (each C2 orbit has its own small position error, as C3's
+    # strips did in Step 4d). Same remedy as 4d: the local median of nearby TRAINING windows, with 4d's
+    # settings (7 nearest, east-west distance weighted 4x), interpolated over the box.
+    tab = m_const[coarse_checkerboard(m_const) & conf(m_const)][:, :4]
+    ge, gn = s4d.offset_grids(tab, rlat, rlon)
+    c2 = s4d.orthorectify(to_dn(c2raw), rlat, rlon, -relief, inc2_tab, off_e + ge, off_n + gn)
     c2db = dn_to_db(c2)
     m_ort = coarse_match(o1, c2db, rlat, rlon, h)
     test = ~coarse_checkerboard(m_ort) & conf(m_ort)
-    q = np.percentile(m_ort[test, 2], [25, 50, 75])
-    within = np.mean(np.hypot(m_ort[test, 2], m_ort[test, 3]) <= 600)
-    print(f"  Held-out check after correction: median {q[1]:+.0f} m E (middle half {q[0]:+.0f} to {q[2]:+.0f}), "
-          f"N {np.median(m_ort[test, 3]):+.0f} m; {within:.0%} within 600 m (n = {test.sum()})")
+    for nm, m, t_ in (("constant offset", m_const, test_c), ("place-by-place", m_ort, test)):
+        q = np.percentile(m[t_, 2], [25, 50, 75])
+        r_ = np.hypot(m[t_, 2], m[t_, 3])
+        print(f"  Held-out check, {nm:15s}: median {q[1]:+5.0f} m E (middle half {q[0]:+.0f} to {q[2]:+.0f}), "
+              f"N {np.median(m[t_, 3]):+.0f} m; {np.mean(r_ <= 300):.0%} within 300 m, {np.mean(r_ <= 600):.0%} "
+              f"within 600 m (n = {t_.sum()})")
+    print(f"  (place-by-place C2 offsets, 10th-90th percentile: east {np.percentile(tab[:, 2], 10):+.0f} to "
+          f"{np.percentile(tab[:, 2], 90):+.0f} m, north {np.percentile(tab[:, 3], 10):+.0f} to "
+          f"{np.percentile(tab[:, 3], 90):+.0f} m)")
     # same-side control for the matcher's own precision
     m_ctl = coarse_match(o1, o3, rlat, rlon, h)
     ctl = conf(m_ctl)
     print(f"  (Matcher precision on aligned C1 vs C3: {np.mean(np.hypot(m_ctl[ctl, 2], m_ctl[ctl, 3]) <= 600):.0%} "
           f"within 600 m)")
-    return c2db, m_raw, m_ort, m_ctl, rkm, good, test, ctl
+    return c2db, m_raw, m_const, m_ort, m_ctl, rkm, good, test, ctl
 
 
 
@@ -446,7 +545,7 @@ def main():
     inc2_tab = s4a.T.inc_c2   # GEOM.TAB, from the target file
 
     # ---- A. Cycle 2 image over the whole box, on the Step 4d grid (raw C2 geometry)
-    c2raw = build_c2_grid(orbits, rlat, rlon)
+    c2raw, c2_orbit = build_c2_grid(orbits, rlat, rlon)
     print(f"  C2 grid built: {np.isfinite(c2raw).mean():.0%} of the box has Cycle 2 data")
 
     # ---- B. fit and verify the C2 -> C1 alignment
@@ -458,10 +557,11 @@ def main():
     h, _ = s4d.dem_height_on(rlat, rlon)
     inc2 = float(np.interp(s4a.LAT0, inc2_tab[:, 0], inc2_tab[:, 1]))   # 25.2° at Kunapipi
     k2 = 1 / np.tan(np.radians(inc2))
-    align_cache = os.path.join(C2_DIR, "c2_alignment.npz")
+    align_cache = os.path.join(C2_DIR, "c2_alignment_v3.npz")   # v3 = levelled strips + place-by-place offsets
     if os.path.exists(align_cache):
         z_ = np.load(align_cache)
         c2db, m_raw, m_ort, m_ctl, rkm = z_["c2db"].astype(np.float32), z_["m_raw"], z_["m_ort"], z_["m_ctl"], int(z_["rkm"])
+        m_const = z_["m_const"]
         conf = lambda m: (m[:, 9] > 0.4) & (m[:, 6] == 0)
         good, ctl = conf(m_raw), conf(m_ctl)
         test = ~coarse_checkerboard(m_ort) & conf(m_ort)
@@ -470,9 +570,10 @@ def main():
               f"{np.mean(np.hypot(m_ort[test, 2], m_ort[test, 3]) <= 600):.0%} within 600 m "
               f"(C1 vs C3 control {np.mean(np.hypot(m_ctl[ctl, 2], m_ctl[ctl, 3]) <= 600):.0%})")
     else:
-        c2db, m_raw, m_ort, m_ctl, rkm, good, test, ctl = fit_c2_alignment(
+        c2db, m_raw, m_const, m_ort, m_ctl, rkm, good, test, ctl = fit_c2_alignment(
             o1, o3, c2raw, rlat, rlon, h, k2, inc2_tab, to_dn, dn_to_db, s4d)
-        np.savez_compressed(align_cache, c2db=c2db.astype(np.float16), m_raw=m_raw, m_ort=m_ort, m_ctl=m_ctl, rkm=rkm)
+        np.savez_compressed(align_cache, c2db=c2db.astype(np.float16), m_raw=m_raw, m_const=m_const, m_ort=m_ort,
+                            m_ctl=m_ctl, rkm=rkm)
 
     # ---- C. three-date contrasts per candidate
     rows = []
@@ -551,12 +652,14 @@ def main():
     a = ax[1]
     bins = np.arange(-4000, 4001, 150)
     a.hist(m_raw[good, 2], bins, alpha=0.6, color="#d95f02", label="C2 vs C1 after bulk shift only")
-    a.hist(m_ort[test, 2], bins, alpha=0.6, color="#1b9e77", label="aligned C2 vs C1 (held-out)")
+    tc = ~coarse_checkerboard(m_const) & (m_const[:, 9] > 0.4) & (m_const[:, 6] == 0)
+    a.hist(m_const[tc, 2], bins, histtype="step", color="#7570b3", lw=1.2, label="C2 vs C1, constant offset (held-out)")
+    a.hist(m_ort[test, 2], bins, alpha=0.6, color="#1b9e77", label="C2 vs C1, place-by-place offsets (held-out)")
     a.hist(m_ctl[ctl, 2], bins, histtype="step", color="k", lw=1.2, label="matcher precision: C1 vs C3 (aligned)")
     a.axvline(0, color="k", lw=0.8)
     a.set_xlabel("C2 − C1 east-west shift (m)")
     a.set_ylabel("window matches")
-    a.set_title(f"C2 alignment: parallax toward the east ({rkm} km reference) + constant offset")
+    a.set_title(f"C2 alignment: parallax toward the east ({rkm} km reference) + place-by-place offset")
     a.legend()
     fig.suptitle(f"{s4a.NAME} — Cycle 2 (Aug 1991) as a third date for the C1–C3 candidates", fontsize=13)
     fig.tight_layout()
