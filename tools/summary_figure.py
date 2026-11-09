@@ -1,11 +1,11 @@
 """
-Three-target summary figure for writeups/three_targets_summary.md.
+Four-target summary figure for writeups/four_targets_summary.md.
 
 Top row: the corrected C3 − C1 change map (3 km averaging, after slope + terrain-type correction, Step 4e)
-for Kunapipi, Sif and Toci on one colour scale, with each study zone and the Step 4f survivors.
+for Kunapipi, Sif, Toci and Niobe on one colour scale, with each study zone and the Step 4f survivors.
 Bottom row: noise floor vs averaging size, and how often planted fake flows were found (Step 4f).
 
-Run: python3 tools/summary_figure.py            (needs Steps 4a–4f caches for all three targets; ~1 min)
+Run: python3 tools/summary_figure.py            (needs Steps 4a–4f caches for all four targets; ~1 min)
      python3 tools/summary_figure.py --dump X   (internal: writes one target's map to a temp file)
 """
 import csv
@@ -17,21 +17,23 @@ import tempfile
 import numpy as np
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TARGETS = [("kunapipi", "Kunapipi Mons"), ("sif", "Sif Mons"), ("toci", "Toci Tholus")]
-OUT = os.path.join(HERE, "writeups", "three_targets_summary.png")
+TARGETS = [("kunapipi", "Kunapipi Mons"), ("sif", "Sif Mons"), ("toci", "Toci Tholus"), ("niobe", "Niobe Planitia")]
+OUT = os.path.join(HERE, "writeups", "four_targets_summary.png")
 
-# Step 4e/4f numbers (printed by the scripts, 2026-11-07 runs)
+# Step 4e/4f numbers (printed by the scripts; Niobe 2026-11-08)
 SCALES = [0.6, 1.8, 3.0, 5.4, 9.0]
 NOISE = {"kunapipi": [1.10, 0.59, 0.45, 0.33, 0.24],
          "sif": [0.97, 0.44, 0.33, 0.24, 0.16],
-         "toci": [0.87, 0.34, 0.23, 0.14, 0.09]}
+         "toci": [0.87, 0.34, 0.23, 0.14, 0.09],
+         "niobe": [1.08, 0.50, 0.39, 0.32, 0.21]}
 FAKES = ["+4", "+3", "+2", "−2", "−3"]
 FOUND = {"kunapipi": [96, 88, 54, 35, 83],
          "sif": [98, 98, 88, 73, 96],
-         "toci": [98, 96, 98, 96, 100]}
+         "toci": [98, 96, 98, 96, 100],
+         "niobe": [95, 82, 57, 58, 80]}
 
-# reference categorical slots 1–3 (validated palette), text inks, and a blue–grey–red diverging scale
-SERIES = {"kunapipi": "#2a78d6", "sif": "#eb6834", "toci": "#1baf7a"}
+# reference categorical slots 1–4 (validated palette), text inks, and a blue–grey–red diverging scale
+SERIES = {"kunapipi": "#2a78d6", "sif": "#eb6834", "toci": "#1baf7a", "niobe": "#eda100"}
 INK, INK2, MUTED, GRID = "#0b0b0b", "#52514e", "#8a8984", "#e4e3df"
 DIV = ["#104281", "#2a78d6", "#86b6ef", "#f0efec", "#f2a3a2", "#e34948", "#9b1c1c"]
 
@@ -69,8 +71,8 @@ def main():
                          "axes.titlecolor": INK, "axes.titlesize": 10.5})
     cmap = LinearSegmentedColormap.from_list("div", DIV)
     cmap.set_bad("#ffffff")
-    fig = plt.figure(figsize=(12, 8.4), facecolor="#fcfcfb")
-    gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 1], hspace=0.38, wspace=0.28)
+    fig = plt.figure(figsize=(15, 8.6), facecolor="#fcfcfb")
+    gs = fig.add_gridspec(2, 4, height_ratios=[1.15, 1], hspace=0.38, wspace=0.28)
     tmp = tempfile.mkdtemp()
     for k, (slug, name) in enumerate(TARGETS):
         path = os.path.join(tmp, slug + ".npz")
@@ -98,27 +100,32 @@ def main():
             ax.annotate("published 2024 flow\n= our top 2 outliers", xy=(351.33, 21.74), xytext=(352.05, 22.75),
                         fontsize=8.3, color=INK, bbox=dict(boxstyle="round,pad=0.25", fc="#fcfcfb", ec=MUTED, lw=0.6),
                         arrowprops=dict(arrowstyle="-", color=INK, lw=0.9))
+        if slug == "niobe":
+            ax.annotate("published 2024 change\n= our 2 bright survivors", xy=(91.6, 21.2), xytext=(91.9, 20.58), ha="center",
+                        fontsize=8.3, color=INK, bbox=dict(boxstyle="round,pad=0.25", fc="#fcfcfb", ec=MUTED, lw=0.6),
+                        arrowprops=dict(arrowstyle="-", color=INK, lw=0.9))
         n = len(survivors(slug))
-        sub = {"kunapipi": "1 survivor; Cycle 2 says no lasting change",
-               "sif": f"{n} survivors; #1–2 = Sulcanese et al. flow",
-               "toci": "0 survivors: no change found"}[slug]
+        sub = {"kunapipi": "1 survivor; Cycle 2:\nno lasting change",
+               "sif": f"{n} survivors; #1–2 =\nSulcanese et al. flow",
+               "toci": "0 survivors:\nno change found",
+               "niobe": f"{n} survivors; #3–4 =\nSulcanese et al. change"}[slug]
         ax.set_title(f"{name}\n{sub}", loc="left", fontsize=10)
         ax.set_xlabel("longitude (°E)")
         if k == 0:
             ax.set_ylabel("latitude (°)")
         ax.tick_params(labelsize=8)
-    cb = fig.colorbar(im, ax=fig.axes[:3], orientation="vertical", fraction=0.015, pad=0.015)
+    cb = fig.colorbar(im, ax=fig.axes[:4], orientation="vertical", fraction=0.015, pad=0.015)
     cb.set_label("C3 − C1 after corrections (dB, 3 km)\nblue = darker in 1992, red = brighter", color=INK2, fontsize=8.5)
     cb.ax.tick_params(labelsize=8)
 
-    ax = fig.add_subplot(gs[1, 0:2])
-    w = 0.26
+    ax = fig.add_subplot(gs[1, 0:3])
+    w = 0.2
     x = np.arange(len(FAKES))
     for j, (slug, name) in enumerate(TARGETS):
-        ax.bar(x + (j - 1) * w, FOUND[slug], w - 0.03, color=SERIES[slug], label=name, edgecolor="#fcfcfb", lw=1)
+        ax.bar(x + (j - 1.5) * w, FOUND[slug], w - 0.03, color=SERIES[slug], label=name, edgecolor="#fcfcfb", lw=1)
     for j, (slug, _) in enumerate(TARGETS):
         i2 = FAKES.index("−2")
-        ax.text(i2 + (j - 1) * w, FOUND[slug][i2] + 1.5, f"{FOUND[slug][i2]}", ha="center", fontsize=7.8, color=INK2)
+        ax.text(i2 + (j - 1.5) * w, FOUND[slug][i2] + 1.5, f"{FOUND[slug][i2]}", ha="center", fontsize=7.8, color=INK2)
     ax.set_xticks(x, [f"{f} dB" for f in FAKES])
     ax.set_ylim(0, 108)
     ax.set_ylabel("planted fake flows found (%)")
@@ -126,14 +133,14 @@ def main():
     ax.set_title("How often would a new flow have been found?", loc="left")
     ax.grid(axis="y", color=GRID, lw=0.7)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, fontsize=8.5, loc="upper left", ncol=3, bbox_to_anchor=(0, -0.17))
+    ax.legend(frameon=False, fontsize=8.5, loc="upper left", ncol=4, bbox_to_anchor=(0, -0.17))
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
 
-    ax = fig.add_subplot(gs[1, 2])
+    ax = fig.add_subplot(gs[1, 3])
     for slug, name in TARGETS:
         ax.plot(SCALES, NOISE[slug], color=SERIES[slug], lw=2, marker="o", ms=5, label=name)
-        ax.text(9.4, NOISE[slug][-1], name.split()[0], va="center", fontsize=8.3, color=INK2)
+        ax.text(9.4, NOISE[slug][-1] + {"kunapipi": 0.04, "niobe": 0.005, "sif": -0.02, "toci": -0.01}.get(slug, 0), name.split()[0], va="center", fontsize=8.3, color=INK2)
     ax.set_xscale("log")
     ax.set_xticks(SCALES, [str(s) for s in SCALES])
     ax.minorticks_off()
@@ -147,7 +154,7 @@ def main():
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
 
-    fig.suptitle("Three Venus volcanoes, Magellan Cycle 1 (1990) vs Cycle 3 (1992)", x=0.07, ha="left",
+    fig.suptitle("Four Venus sites, Magellan Cycle 1 (1990) vs Cycle 3 (1992)", x=0.07, ha="left",
                  fontsize=13, color=INK, fontweight="bold", y=0.985)
     fig.savefig(OUT, dpi=150, bbox_inches="tight", facecolor=fig.get_facecolor())
     print("wrote", OUT)

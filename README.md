@@ -8,13 +8,15 @@ by comparing NASA Magellan radar images from Cycle 1 (1990–91) and Cycle 3 (19
   `python3 screener4a_fullres.py --target kunapipi`. Settings live in `targets/<name>.toml` (read by `target.py`).
 - `stage*`: early exploratory scripts (July 2026), kept for history.
 - `notes/`: session logs and paper reviews.
-- `writeups/`: three-target summary (`three_targets_summary.md/.pdf`) and the October Kunapipi reports.
+- `writeups/`: four-site summary (`four_targets_summary.md/.pdf`) and the October Kunapipi reports.
 - `output/`: Steps 1–3 figures; `output/<target>/`: Step 4 figures and candidate tables.
 
 `data/` is not in git (≈2.7 GB). The scripts download it from NASA PDS and USGS.
 
-**Status (Nov 2026):** four targets done (see `writeups/three_targets_summary.pdf` and `notes/session_2026-11-08_niobe.md`).
+**Status (Nov 2026):** four targets done (see `writeups/four_targets_summary.pdf`, `notes/session_2026-11-08_niobe.md` and `notes/session_2026-11-09_cycle2_fix.md`).
 Kunapipi Mons and Toci Tholus: no convincing change, with measured detection limits. Sif Mons and western Niobe
 Planitia: the strongest bright survivors are the change areas published by Sulcanese et al. (2024), found without
 being told where to look and checked against the authors' open change masks (`tools/paper_mask_compare.py`,
-`output/paper_mask_compare.png`). Whether those changes are new lava or a viewing-angle effect is still open.
+`output/paper_mask_compare.png`). Whether those changes are new lava or a viewing-angle effect is still open; at Niobe
+the fixed Cycle 2 check (Aug 1991, same angle as 1992, opposite side) shows the bright lines absent, which leans toward
+a real change.

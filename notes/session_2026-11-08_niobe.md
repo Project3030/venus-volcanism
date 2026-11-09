@@ -111,5 +111,5 @@ Noise threshold 1.32. 3.4% of the zone is noisy C3, mostly along strip edges. Fl
 
 ## Next
 1. ~~Improve C2 handling~~ Done 2026-11-09 (`session_2026-11-09_cycle2_fix.md`): #4 now reads "C2 like C1", #3 leans that way.
-2. Update the three-target summary to four targets (and the share package).
+2. ~~Update the summary to four targets~~ Done 2026-11-09 (`writeups/four_targets_summary.pdf`, share package rebuilt).
 3. Optional: run the paper's own difference image through our 4e statistics, for a like-for-like comparison of noise floors.

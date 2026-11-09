@@ -2,7 +2,7 @@
 
 *A citizen-science project, explained for a high-school reader. October 2026, updated November 2026.*
 
-> **Update, November 2026.** We later found that the 1992 pictures need a slightly different shift for each group of orbits, not one shift for the whole area. In a few strips the October comparison was up to ~700 m out of line. We fixed this and re-ran everything. **The answer didn't change: no convincing sign of new lava.** Some numbers did change, and they're updated below: the leftover static is 0.45 dB, there are 18 standouts, and only 1 survives the filters (it looks the same in August 1991 as in 1990). We've since run the same search on Sif Mons and Toci Tholus, and it found the lava flow other scientists published at Sif without being told where to look. See `three_targets_summary.pdf`.
+> **Update, November 2026.** We later found that the 1992 pictures need a slightly different shift for each group of orbits, not one shift for the whole area. In a few strips the October comparison was up to ~700 m out of line. We fixed this and re-ran everything. **The answer didn't change: no convincing sign of new lava.** Some numbers did change, and they're updated below: the leftover static is 0.45 dB, there are 18 standouts, and only 1 survives the filters (it looks the same in August 1991 as in 1990). We've since run the same search on Sif Mons and Toci Tholus, and it found the lava flow other scientists published at Sif without being told where to look. See `four_targets_summary.pdf` (it also covers Niobe Planitia, the second published site).
 
 ## The question
 
