@@ -20,4 +20,11 @@ dem_swath = "swath3"
 [incidence]
 c1 = [[17.92, 45.21], [19.95, 44.87], [21.95, 44.46], [22.67, 44.31], [23.96, 43.98], [26.04, 43.43]]
 c3 = [[17.86, 25.51], [19.85, 25.38], [21.81, 25.20], [22.69, 25.11], [24.17, 24.94], [26.14, 24.66]]
-# No [cycle2] section: the false-alarm test stops at Step 4f.
+# C2 copied from targets/niobe.toml (24.9°, barely changes with latitude or longitude: 24.87-24.92° at 77-82°E).
+c2 = [[17.80, 24.87], [19.92, 24.89], [21.92, 24.91], [22.29, 24.92]]
+
+# Cycle 2 orbits, added 2026-11-10 for the Cycle 2 control test (notes/session_2026-11-10_cycle2_control.md).
+# Interpolated between orbits 2715-2741 at 76.6-81.9°E (GEOM.TAB) and 2778-2798 at Niobe (~4.9 orbits per degree),
+# with a margin; Step 4g keeps only orbits whose label says Cycle 2.
+[cycle2]
+orbits = [2750, 2776]
