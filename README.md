@@ -20,3 +20,5 @@ being told where to look and checked against the authors' open change masks (`to
 `output/paper_mask_compare.png`). Whether those changes are new lava or a viewing-angle effect is still open; at Niobe
 the fixed Cycle 2 check (Aug 1991, same angle as 1992, opposite side) shows the bright lines absent, which leans toward
 a real change.
+The 1990 image was checked against the original orbit strips by its speckle pattern: at all four sites it is
+Cycle 1 data (`tools/c1_source_check.py`, `notes/session_2026-11-09_c1_source_check.md`).
