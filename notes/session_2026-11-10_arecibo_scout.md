@@ -63,3 +63,41 @@ Median signal-to-noise (OCP, 220 km box): Sif 7.5 / 6.2 / 12.5 / 8.2 / 5.8 dB (1
 2. Pre-register: co-register the five years to each other (and to Magellan) around Sif; measure patch-vs-ring contrast
    for the published patches and for matched control patches in each year; inject fakes to get a detection limit.
 3. Also look at SCP and the SCP/OCP ratio, which are less sensitive to angle.
+
+## Reading (added later the same day)
+How it was read: Campbell & Campbell 2022 (PSJ 3, 55) and Nolan, Carter & Rivera-Valentín 2026 (Rev. Mod. Phys. 98,
+011003; arXiv:2604.00332) through an automated page summary, not line by line. The 2012 LPSC abstract (Campbell et al.,
+#2027) was read directly. Check the originals before quoting any number below.
+
+**Campbell & Campbell 2022**
+- Reports no change search and no change result. Its conclusion only mentions "the possibility of detecting
+  large-scale surface changes". No size limit is given.
+- Registration: each year's looks are warped with up to 60 hand-picked tie points and a second-order polynomial, and
+  the paper says this does not match consistently over large areas. No accuracy in km is given.
+- Noise floor about −15 dB (2015, 35–45° incidence) versus −20 to −25 dB for Magellan. Dark plains are near the noise.
+- Speckle falls as 1/sqrt(looks): 25–42 looks per year in the north.
+- Calibration offsets differ slightly from the PDS guide (1988 +4.4, 2012 +3.4, 2015 +1.7, 2020 +4.8 dB vs 2017).
+  2015 OCP against Magellan gives a slope of 1.08 where signal-to-noise > 3.
+- Folded echoes from the other hemisphere move from look to look, so they blur but never vanish.
+- Sif Mons is not discussed.
+
+**Nolan et al. 2026 (review)**
+- States that comparing 2017 with 1988 showed no apparent surface change of 10 km² or larger.
+- Its caveats: 1988 has lower signal-to-noise, the viewing geometry differs, and the north–south ambiguity makes small
+  brightness changes inconclusive. Smaller changes "like those reported from Magellan" remain possible.
+- No detection limit in dB and no control test are described in what was read.
+
+**Campbell et al. 2012 (LPSC abstract)**
+- Sif and Gula Montes were named as prime targets, "well imaged" in both 1988 and 2012.
+- The scale they expected to see easily was ~100 km² (Pu'u O'o covered 117 km² in 24 years).
+
+## What this changes
+- 1988 is before the claimed Sif event (1990–92) and 2017 is after. The published Sif change is ~29 km² in total, in
+  pieces; our two matching patches hold ~8 and ~12 km² of it. The professionals' by-eye search reported nothing
+  ≥ 10 km². That is mild evidence against a large, radar-bright new flow at Sif, **but not a test**: no stated dB
+  limit, no fakes, and a flow could be bright at Magellan's 21° C3 angle and unremarkable at Arecibo's 25–32°.
+- So the gap a citizen project could fill is a **measured detection limit at Sif**: inject fake patches of the
+  published size and brightness into the Arecibo maps and ask how often a 1988-vs-later comparison finds them. If the
+  limit is well below the published change, the Arecibo null becomes meaningful; if not, Arecibo cannot say.
+- Registration must be redone locally (tie points around Sif only); the archive's large-area warp is not good enough.
+- Dark-collar ground at Sif is close to the noise floor in 1988 and 2020; 2015 and 2017 are the best "after" years.
