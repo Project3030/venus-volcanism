@@ -9,7 +9,7 @@ folder (`venus-volcanism/`).*
 We compared NASA Magellan radar pictures of four places on Venus, taken about 16 months apart, looking for new lava flows.
 
 - **Sif Mons:** our search found one strong change on the volcano's western flank. A 2024 scientific paper reported a new lava flow at Sif, and **it's the same place.** Our search found it without being told where to look.
-- **Niobe Planitia:** the paper's second site, a lava plain. We ran the same blind test, and **the only two "brighter" suspects that passed every filter are the paper's two largest change areas**, 0.2–0.4 km away. Two blind successes are good evidence that the method works.
+- **Niobe Planitia:** the paper's second site, a lava plain. We ran the same blind test, and **the only two "brighter" suspects that passed every filter are the paper's two largest change areas**, 0.2–0.4 km away. Two blind successes show the method sees what the paper saw. Later control tests (see the updates below) show the same kind of suspect also turns up on quiet ground.
 - **Kunapipi Mons:** no convincing change.
 - **Toci Tholus:** no change, and this is our most sensitive search. A new flow the size of a small town, noticeably brighter or darker, would have been found about 96–100% of the time.
 
@@ -75,7 +75,9 @@ Cycle 2 helps here. In August 1991 Magellan imaged Niobe at **24.9°, almost the
 - The same 1991 pictures do show older lines that are also in 1990 and 1992, so Cycle 2 can see features like these.
 - This agrees with the paper's own numbers for Cycle 2.
 
-That fits "the lines appeared between August 1991 and May 1992". It doesn't prove it: Cycle 2 looked from the opposite side, and a low ridge or small cliff can be bright from one side and invisible from the other. A flat lava flow would look about the same from both sides.
+**Update, 10 November 2026: this test does not hold up.** We ran the same Cycle 2 check on a control plain 5° to the west, where no change has been reported. Its two bright suspects also lose their brightening in 1991, and so does most ordinary ground that is brighter in 1992. So "absent in 1991" is what ordinary ground does, and is not evidence for a change.
+
+The result still fits "the lines appeared between August 1991 and May 1992". It doesn't prove it: Cycle 2 looked from the opposite side, and a low ridge or small cliff can be bright from one side and invisible from the other. A flat lava flow would look about the same from both sides.
 
 ### Kunapipi Mons: no convincing change
 
@@ -105,8 +107,9 @@ Test spots matching within 600 m went from 75% to 99% at Niobe and from 35% to 9
 
 ## What this means
 
-- **The method works.** At both sites where a real change has been published, our search found it as its strongest bright result, without help. At Sif and Niobe, our suspects overlap the authors' own published outlines.
-- **Finding the same signal isn't the same as proving lava.** Our search and the paper's detect the same brightness changes. Whether they're new lava or the 1992 viewing angle is still open; the Cycle 2 result at Niobe leans toward a real change.
+- **Update, 9–10 November 2026: suspects also turn up on quiet ground.** On four control plains with no reported change, the same search gave suspects at least as often as at the study sites (2.2 against 0.9 per 10,000 km²), and one is as strong as the second Niobe patch. A suspect that passes every filter is a patch to look at, not evidence of change.
+- **The method finds what the paper found.** At both sites where a change has been published, our search found it as its strongest bright result, without help. At Sif and Niobe, our suspects overlap the authors' own published outlines.
+- **Finding the same signal isn't the same as proving lava.** Our search and the paper's detect the same brightness changes. Whether they're new lava or the 1992 viewing angle is still open, and nothing in this project settles it.
 - **"No change" at Kunapipi and Toci is a real result**, because we measured how sensitive each search was. At Toci especially, a clearly brighter or darker new flow of about 20 km² on the ground we checked would very likely have been found.
 - **It doesn't prove these volcanoes are dead.** We couldn't check steep ground, areas with missing data, or very small or faint changes. And 16 months is a short time.
 - **Most "changes" are caused by the viewing angle.** Small cracks and pits fool simple comparisons all the time. A real change needs a new *shape*, like a flow outline that wasn't there before, and it has to survive these checks.

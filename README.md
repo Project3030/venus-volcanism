@@ -18,13 +18,14 @@ Kunapipi Mons and Toci Tholus: no convincing change, with measured detection lim
 Planitia: the strongest bright survivors are the change areas published by Sulcanese et al. (2024), found without
 being told where to look and checked against the authors' open change masks (`tools/paper_mask_compare.py`,
 `output/paper_mask_compare.png`). Whether those changes are new lava or a viewing-angle effect is still open; at Niobe
-the fixed Cycle 2 check (Aug 1991, same angle as 1992, opposite side) shows the bright lines absent, which leans toward
-a real change.
+the Cycle 2 check (Aug 1991, same angle as 1992, opposite side) shows the bright lines absent. A control test
+(10 Nov 2026) found the same on ground with no reported change, so this is not evidence for a change
+(`notes/session_2026-11-10_cycle2_control.md`).
 The 1990 image was checked against the original orbit strips by its speckle pattern: at all four sites it is
 Cycle 1 data (`tools/c1_source_check.py`, `notes/session_2026-11-09_c1_source_check.md`).
 
 **False-alarm test (9 Nov 2026):** the same pipeline on four control plains with no reported change gives
-survivors at about the same rate as at the study sites, and one control survivor is as strong as the published
-Niobe patch. A survivor is a patch to look at, not evidence of change. See `notes/session_2026-11-09_controls.md`.
+survivors at least as often as at the study sites (2.2 vs 0.9 per 10,000 km²), and one control survivor ties the
+second-strongest published Niobe patch. A survivor is a patch to look at, not evidence of change. See `notes/session_2026-11-09_controls.md`.
 A line-strength measure was tested as an extra filter and failed its pre-set test, so it was not added
 (`notes/session_2026-11-09_lineation.md`).

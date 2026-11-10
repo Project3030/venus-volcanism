@@ -8,6 +8,10 @@ it must look like Cycle 1 (change happened after Aug 1991) or like Cycle 3 (chan
 before) — the surface can't be "halfway changed" twice. If the C1–C3 difference was a
 geometry or noise artefact, Cycle 2 has no reason to match either.
 
+WARNING (2026-11-10): the reasoning above did not survive a control test. On a plain with no reported
+change, bright candidates and most bright-in-C3 ground also read "like C1" in Cycle 2. So "like C1" is NOT
+evidence of change. See notes/session_2026-11-10_cycle2_control.md.
+
 CAVEAT BUILT INTO THE TEST: Cycle 2 looked from the OPPOSITE side (right-looking, from the
 east) at 25.2° incidence. On flat ground that mostly doesn't matter; on slopes and small relief
 it does. So we run the identical test on candidates already classified as small topography
