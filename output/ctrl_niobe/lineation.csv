@@ -1,0 +1,6 @@
+rank,sign,verdict,peak_sigma,area_km2,lat,lon_east,L,A,C,L_pct,A_pct,C_pct
+1,brighter in C3,SURVIVES,6.6,13.0,21.027,85.973,0.301,0.900,0.334,58,77,40
+2,brighter in C3,topography,5.5,21.6,21.374,86.653,0.321,1.723,0.186,62,99,15
+3,brighter in C3,SURVIVES,5.2,14.0,20.88,85.946,0.794,1.158,0.685,96,90,92
+4,brighter in C3,topography,4.8,9.0,20.897,85.879,0.841,1.574,0.534,97,99,77
+5,darker in C3,SURVIVES,4.4,18.0,21.863,86.849,0.319,0.804,0.396,62,64,52

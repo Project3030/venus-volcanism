@@ -26,3 +26,5 @@ Cycle 1 data (`tools/c1_source_check.py`, `notes/session_2026-11-09_c1_source_ch
 **False-alarm test (9 Nov 2026):** the same pipeline on four control plains with no reported change gives
 survivors at about the same rate as at the study sites, and one control survivor is as strong as the published
 Niobe patch. A survivor is a patch to look at, not evidence of change. See `notes/session_2026-11-09_controls.md`.
+A line-strength measure was tested as an extra filter and failed its pre-set test, so it was not added
+(`notes/session_2026-11-09_lineation.md`).

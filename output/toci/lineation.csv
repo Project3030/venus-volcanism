@@ -1,0 +1,3 @@
+rank,sign,verdict,peak_sigma,area_km2,lat,lon_east,L,A,C,L_pct,A_pct,C_pct
+1,darker in C3,topography,6.4,23.8,29.377,355.433,1.329,1.718,0.773,100,100,94
+2,darker in C3,topography,4.9,19.8,29.366,355.237,1.368,2.075,0.659,100,100,90

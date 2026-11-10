@@ -82,7 +82,9 @@ Bright survivors ranked by peak σ, all eight places together:
 2. **The published Sif and Niobe patches are at the top of the ranking, but not clear of it.** The best control
    survivor (7.7σ, 43 km²) ties Niobe #4 and beats Sif #2. Only Sif #1 and Niobe #3 are stronger than every control
    patch, by 0.6–0.9σ. With eight control survivors to compare against, that margin is not convincing.
-3. **Terrain decides the false-alarm rate.** One control with ridge belts produced 15 of the 21 control survivors.
+3. *(Corrected the same day: measured line strength does not predict the false alarms, see
+   `session_2026-11-09_lineation.md`. The clustering in one control stands; the cause is open.)*
+   **Terrain decides the false-alarm rate.** One control with ridge belts produced 15 of the 21 control survivors.
    Fine-scale lineated ground changes its look between 45°/31° and 25°/16° in ways the slope model, the terrain
    classes and the 4f filter do not remove.
 4. This agrees with the caution in the Niobe note: our screener and the paper's see the same signal, and that

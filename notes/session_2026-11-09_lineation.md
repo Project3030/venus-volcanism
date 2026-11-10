@@ -35,3 +35,54 @@ number and tests it.
 
 **Known before the test:** the Step 4f CSVs already list a related number (shape_r) for every candidate, and I have
 seen those. L itself has not been computed anywhere.
+
+## Results
+### Test 1 (controls only): L does not predict the false alarms
+| Measure | 21 control survivors: AUC | p | 8 bright survivors: AUC | 11 candidates 4f had rejected: AUC |
+|---|---|---|---|---|
+| **L (line strength, primary)** | **0.59** | 0.08 | 0.63 | 0.70 |
+| A (texture amplitude) | 0.63 | 0.02 | 0.64 | 0.72 |
+| C (line coherence) | 0.53 | 0.31 | 0.59 | 0.57 |
+
+The bar was 0.75. L at 0.59 is close to a coin toss. **Test failed.**
+
+### Test 2: the threshold removes almost nothing
+T = 0.564 (90th percentile of control background L).
+- Control survivors above T: **1 of 21** (ctrl_niobe #3). The strongest false alarm, ctrl_kunapipi #2, has L = 0.49
+  (79th percentile of its own ground), under the threshold.
+- Study sites: the four published patches are all below T (Sif #1 0.28, Sif #2 0.22, Niobe #3 0.11, Niobe #4 0.21;
+  21st–68th percentile of their own ground). Two dark Niobe survivors (#5, #6) are above T.
+- The published patches are on ground that is not strongly lined. But so are 20 of the 21 control false alarms,
+  so this does not set the published patches apart.
+
+### Is the measure itself working?
+`output/lineation_maps.png`. At ctrl_kunapipi, L lights up the thin bright fracture lines in the south-east, so it
+does find lines. The survivors are somewhere else: 11 of the 15 sit in one cluster in the west (77.2–77.8°E,
+33.7–34.3°S), on a broad bright feathery belt where L is middling.
+
+## Verdict
+1. **No new filter.** By the rule set in advance, line strength does not predict false alarms, and a threshold on
+   it would remove 1 of 21. Nothing was added to the pipeline.
+2. **My earlier reading was wrong, or at least unproven.** The controls note said lined ground drives the false
+   alarms. That was an impression from image chips. Measured, it does not hold.
+3. **What does hold:** the false alarms are clustered. One ~60 km area of one control holds 11 of the 21. Something
+   local causes them. Candidates not yet tested:
+   - a broad bright belt whose brightness depends strongly on viewing angle (the terrain classes are fitted over the
+     whole zone, so a local patch that behaves differently is left over);
+   - a Cycle 3 orbit strip with a slightly different brightness level (the cluster lies just east of a C3 data gap);
+   - detail that shows in only one cycle. L can't see that by design (it needs detail in both), and neither can
+     any measure that must leave a real new flow alone.
+4. The comparison between published patches and false alarms is unchanged from the controls note: same rate, and
+   similar strength.
+
+## Limits
+- One measure, with scales (1 km detail, 2.4 km window) chosen in advance and not tuned. A different line measure
+  might do better; trying several until one works would be fooling ourselves, so I stopped at one.
+- 21 false alarms, 15 from one control.
+- A at southern Niobe (20–20.4°N) is very high over a whole block; not investigated.
+
+## Next
+1. Test the strip idea: mark each survivor's Cycle 3 orbit strip and its distance to a strip edge, on controls and
+   sites. Cheap, and it would explain a cluster.
+2. More controls (10–20), so the rate does not hang on one place.
+3. Cycle 2 at the control survivors.
