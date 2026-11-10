@@ -1,0 +1,23 @@
+# CONTROL site for the false-alarm test (see notes/session_2026-11-09_controls.md).
+# Chosen by the rule in tools/control_sites.py, which uses only the 0.1° coverage and slope maps and the
+# volcano catalogue: same latitude as Toci Tholus, nearest longitude that qualifies. No change has been
+# reported here, so every "survivor" the screener finds counts as a false alarm.
+
+name = "Control for Toci Tholus"
+slug = "ctrl_toci"
+
+catalogue_id = ""                 # not a catalogue volcano
+lat = 29.5043
+lon_east = 351.0
+
+zone_km = 100                     # same for all four controls
+box_km = 170
+
+dem_swath = "maxwella"
+
+# Incidence tables copied from targets/toci.toml (same latitude). Checked against GEOM.TAB near the
+# control: MG_0004 F25N351 and MG_0107 F25N351 at 348-354°E match the Toci tables up to 27.8°N (C1 43.02°, C3 32.43°); the rows above that are borrowed/extrapolated exactly as in toci.toml.
+[incidence]
+c1 = [[22.079, 44.53], [23.922, 44.10], [26.061, 43.53], [27.789, 43.01], [29.914, 42.29], [32.059, 41.51]]
+c3 = [[22.473, 31.23], [24.077, 31.65], [26.066, 32.14], [27.225, 32.43], [29.5, 32.99], [32.0, 33.61]]
+# No [cycle2] section: the false-alarm test stops at Step 4f.

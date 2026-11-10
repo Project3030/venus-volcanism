@@ -1,0 +1,23 @@
+# CONTROL site for the false-alarm test (see notes/session_2026-11-09_controls.md).
+# Chosen by the rule in tools/control_sites.py, which uses only the 0.1° coverage and slope maps and the
+# volcano catalogue: same latitude as Kunapipi Mons, nearest longitude that qualifies. No change has been
+# reported here, so every "survivor" the screener finds counts as a false alarm.
+
+name = "Control for Kunapipi Mons"
+slug = "ctrl_kunapipi"
+
+catalogue_id = ""                 # not a catalogue volcano
+lat = -34.1772
+lon_east = 78.25
+
+zone_km = 100                     # same for all four controls
+box_km = 170
+
+dem_swath = "swath2"
+
+# Incidence tables copied from targets/kunapipi.toml (same latitude). Checked against GEOM.TAB near the
+# control: MG_0011/MG_0122 F35S083 at 80-86°E: C1 30.72-30.88° and C3 16.37-16.39° at 34°S, the same as at Kunapipi; the box's west edge (76-80°E) has no tile, so 2° is carried over.
+[incidence]
+c1 = [[-37.803, 28.75], [-35.833, 29.79], [-34.115, 30.72], [-32.234, 31.76]]
+c3 = [[-37.238, 15.68], [-36.007, 15.93], [-33.977, 16.39], [-32.750, 16.68]]
+# No [cycle2] section: the false-alarm test stops at Step 4f.

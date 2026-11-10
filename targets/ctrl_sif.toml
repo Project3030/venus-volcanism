@@ -1,0 +1,23 @@
+# CONTROL site for the false-alarm test (see notes/session_2026-11-09_controls.md).
+# Chosen by the rule in tools/control_sites.py, which uses only the 0.1° coverage and slope maps and the
+# volcano catalogue: same latitude as Sif Mons, nearest longitude that qualifies. No change has been
+# reported here, so every "survivor" the screener finds counts as a false alarm.
+
+name = "Control for Sif Mons"
+slug = "ctrl_sif"
+
+catalogue_id = ""                 # not a catalogue volcano
+lat = 21.7788
+lon_east = 347.75
+
+zone_km = 100                     # same for all four controls
+box_km = 170
+
+dem_swath = "maxwella"
+
+# Incidence tables copied from targets/sif.toml (same latitude). Checked against GEOM.TAB near the
+# control: MG_0004 F20N351/F25N345 and MG_0125 F20N351/MG_0086 F25N345 at 344-350°E: C1 44.58° and C3 31.07° at 21.8-21.9°N, the same as at Sif.
+[incidence]
+c1 = [[17.971, 45.31], [20.073, 44.95], [22.079, 44.53], [23.922, 44.10], [26.061, 43.53]]
+c3 = [[19.985, 30.58], [21.975, 31.09], [22.473, 31.23], [24.077, 31.65], [26.066, 32.14]]
+# No [cycle2] section: the false-alarm test stops at Step 4f.

@@ -1,0 +1,23 @@
+# CONTROL site for the false-alarm test (see notes/session_2026-11-09_controls.md).
+# Chosen by the rule in tools/control_sites.py, which uses only the 0.1° coverage and slope maps and the
+# volcano catalogue: same latitude as Niobe Planitia (W), nearest longitude that qualifies. No change has been
+# reported here, so every "survivor" the screener finds counts as a false alarm.
+
+name = "Control for Niobe Planitia"
+slug = "ctrl_niobe"
+
+catalogue_id = ""                 # not a catalogue volcano
+lat = 21.25
+lon_east = 86.25
+
+zone_km = 100                     # same for all four controls
+box_km = 170
+
+dem_swath = "swath3"
+
+# Incidence tables copied from targets/niobe.toml (same latitude). Checked against GEOM.TAB near the
+# control: MG_0120/MG_0125 F25N089 and F25N082 at 80-92°E: C1 44.30° and C3 25.11-25.13° at 22.6°N, the same as at Niobe.
+[incidence]
+c1 = [[17.92, 45.21], [19.95, 44.87], [21.95, 44.46], [22.67, 44.31], [23.96, 43.98], [26.04, 43.43]]
+c3 = [[17.86, 25.51], [19.85, 25.38], [21.81, 25.20], [22.69, 25.11], [24.17, 24.94], [26.14, 24.66]]
+# No [cycle2] section: the false-alarm test stops at Step 4f.

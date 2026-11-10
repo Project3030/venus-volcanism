@@ -1,0 +1,6 @@
+sign,area_km2,peak_sigma,peak_db,lat,lon_east,dist_km,slope_deg,trustworthy,cls,row,col,label_id,sgn,rank
+brighter in C3,13.0,6.6,2.19,21.027,85.973,36,0.47,True,B2/R2,322,246,36,1,1
+brighter in C3,21.6,5.5,1.81,21.374,86.653,42,1.68,True,B5/R3,261,359,12,1,2
+brighter in C3,14.0,5.2,1.73,20.88,85.946,49,0.88,True,B5/R3,348,241,45,1,3
+brighter in C3,9.0,4.8,1.59,20.897,85.879,52,0.93,True,B4/R3,345,230,46,1,4
+darker in C3,18.0,4.4,-1.46,21.863,86.849,87,0.29,True,B5/R1,175,393,8,-1,5
