@@ -22,3 +22,7 @@ the fixed Cycle 2 check (Aug 1991, same angle as 1992, opposite side) shows the 
 a real change.
 The 1990 image was checked against the original orbit strips by its speckle pattern: at all four sites it is
 Cycle 1 data (`tools/c1_source_check.py`, `notes/session_2026-11-09_c1_source_check.md`).
+
+**False-alarm test (9 Nov 2026):** the same pipeline on four control plains with no reported change gives
+survivors at about the same rate as at the study sites, and one control survivor is as strong as the published
+Niobe patch. A survivor is a patch to look at, not evidence of change. See `notes/session_2026-11-09_controls.md`.
