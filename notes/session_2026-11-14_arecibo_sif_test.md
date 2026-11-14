@@ -53,3 +53,19 @@ Detection rate = share of fakes above the threshold.
 - The Magellan value used is the peak, not the patch mean, so the full-amplitude fakes are optimistic.
 - Fakes are injected into already-blurred real data, so a real patch would be slightly more smeared.
 - Two patches, one site. No correction for testing two patches.
+
+## Run 1 (alignment by one second-order polynomial per year) — INVALID by the rule
+Held-out tiles within 2 km: 1988 96%, **2015 56%**, 2020 78%, 2012 0%, 2017-to-Magellan 90%. The 2015 alignment
+fails the 90% rule, so this run does not count. For the record, it would have read: both patches below threshold
+(P1 +0.22 dB vs +0.81; P2 −0.04 dB vs +0.70), fakes at the Magellan peak found 100% of the time.
+
+## Amendment (written after Run 1, before Run 2)
+I have now seen Run 1's patch values, so this amendment changes **only the alignment method**. The validity rule, the
+statistic, the controls, the fakes and the verdict rule stay as written above.
+- Reason: one smooth polynomial over a 460 km box cannot follow shifts caused by the volcano's height (each year
+  views Sif from a slightly different direction, which moves high ground by a few km). The original rule text said
+  "local shifts"; Run 1 did not really do that.
+- New method: non-overlapping 30 km tiles; the shift field is a smoothed thin-plate spline through the tile shifts.
+  Hold-out as before (fit on a random half of the tiles, test on the other half), same 90%-within-2-km rule.
+- Secondary years (2012, 2020) are reported only if their own alignment passes the same rule.
+- If Run 2 also fails the rule, the test stays invalid and no further alignment attempts are made today.
