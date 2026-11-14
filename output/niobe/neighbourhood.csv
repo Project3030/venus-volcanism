@@ -1,0 +1,9 @@
+site,rank,sign,lat,lon_east,peak_sigma,verdict,N,strip_db
+niobe,1,-1,21.079,90.843,10.8,can't judge,1.357,3.38
+niobe,2,-1,21.221,91.843,9.3,can't judge,-0.322,0.286
+niobe,3,1,21.283,91.502,8.3,SURVIVES,0.485,0.129
+niobe,4,1,21.209,91.581,7.7,SURVIVES,0.682,0.021
+niobe,5,-1,20.857,91.243,6.5,SURVIVES,0.198,0.403
+niobe,6,-1,20.368,91.493,5.8,SURVIVES,nan,-0.381
+niobe,7,-1,21.039,91.841,5.1,can't judge,-0.259,0.321
+niobe,8,-1,20.931,91.45,4.7,SURVIVES,-0.258,0.07

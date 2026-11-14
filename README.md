@@ -29,6 +29,8 @@ survivors at least as often as at the study sites (2.2 vs 0.9 per 10,000 km²), 
 second-strongest published Niobe patch. A survivor is a patch to look at, not evidence of change. See `notes/session_2026-11-09_controls.md`.
 A line-strength measure was tested as an extra filter and failed its pre-set test, so it was not added
 (`notes/session_2026-11-09_lineation.md`).
+Two more ideas were tested on 14 Nov 2026 and also failed: orbit-strip brightness and a neighbourhood measure
+(`notes/session_2026-11-14_false_alarm_cluster.md`). No tested filter separates false alarms from the published patches.
 
 **Arecibo check (14 Nov 2026):** Earth-based radar maps from 1988 (before) and 2015/2017 (after) were tested at the
 two published Sif patches with pre-set rules. The test was **invalid**: the maps could not be aligned well enough

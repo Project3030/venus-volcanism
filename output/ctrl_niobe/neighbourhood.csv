@@ -1,0 +1,6 @@
+site,rank,sign,lat,lon_east,peak_sigma,verdict,N,strip_db
+ctrl_niobe,1,1,21.027,85.973,6.6,SURVIVES,0.201,-0.099
+ctrl_niobe,2,1,21.374,86.653,5.5,topography,-0.233,0.027
+ctrl_niobe,3,1,20.88,85.946,5.2,SURVIVES,0.302,-0.168
+ctrl_niobe,4,1,20.897,85.879,4.8,topography,0.365,0.012
+ctrl_niobe,5,-1,21.863,86.849,4.4,SURVIVES,-0.165,0.024

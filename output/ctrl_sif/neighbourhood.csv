@@ -1,0 +1,8 @@
+site,rank,sign,lat,lon_east,peak_sigma,verdict,N,strip_db
+ctrl_sif,1,-1,21.196,347.137,6.3,topography,-0.793,-0.594
+ctrl_sif,2,-1,21.208,347.405,5.7,topography,-0.477,-0.102
+ctrl_sif,3,-1,21.594,347.81,5.4,SURVIVES,-0.209,-0.112
+ctrl_sif,4,1,21.208,347.222,4.7,topography,-0.236,-0.027
+ctrl_sif,5,-1,21.787,347.751,4.6,SURVIVES,-0.366,-0.047
+ctrl_sif,6,1,21.236,347.459,4.5,topography,-0.253,-0.07
+ctrl_sif,7,1,22.446,347.398,4.3,SURVIVES,-0.343,0.033
