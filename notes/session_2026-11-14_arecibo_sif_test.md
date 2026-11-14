@@ -69,3 +69,44 @@ statistic, the controls, the fakes and the verdict rule stay as written above.
   Hold-out as before (fit on a random half of the tiles, test on the other half), same 90%-within-2-km rule.
 - Secondary years (2012, 2020) are reported only if their own alignment passes the same rule.
 - If Run 2 also fails the rule, the test stays invalid and no further alignment attempts are made today.
+
+## Run 2 (local spline alignment, 30 km tiles) — also INVALID
+Held-out tiles within 2 km: 1988 48%, 2015 39%, 2020 48%, 2012 2%, 2017-to-Magellan 78%. Worse than Run 1: smaller
+tiles give noisier shift measurements, and the hold-out number mixes true misalignment with that measurement noise.
+As committed above, no further alignment attempts were made.
+
+## Result
+**The test is invalid by its own rule. It gives no verdict on the Sif change.**
+
+What the two runs showed anyway (context, not evidence):
+- Patch values were unremarkable in both runs: P1 +0.20 / +0.22 dB, P2 −0.07 / −0.04 dB, against thresholds of
+  +0.7 to +0.8 dB. Percentile among controls: 73 and 43–47.
+- Year-to-year scatter of the disk contrast on control ground is small: robust σ 0.32–0.38 dB.
+- Fakes placed exactly on a control disk were found 90–99% of the time at 2 dB, and 100% at the Magellan peak.
+
+Why "would read: no brightening" cannot be trusted:
+- **Patch placement.** The Arecibo maps sit ~10 km off the Magellan grid here (median 9.6 km before alignment), and
+  after alignment only 78–90% of held-out tiles agree within 2 km. The patches have radii of 2.1 and 2.9 km. A real
+  patch could sit mostly outside its disk. The fakes do not have this problem (they are injected exactly on the
+  disk), so the fake detection rates are optimistic.
+- **Year-to-year alignment.** A patch that moves 2 km between years is diluted in the same way.
+- 2012 is unusable at this scale (match r ~0.4, shifts at the edge of the search range).
+
+## What was learned
+- The radiometry is good enough: 0.3–0.4 dB scatter means a 2 dB change in a 14–27 km² patch is, in principle, visible.
+- **Geometry is the limit, not noise.** The archive maps are not registered well enough (to each other or to
+  Magellan) for patches of 2–3 km radius.
+- The professionals' "no change ≥ 10 km²" by eye therefore probably rests on the same weak point, but that is my
+  inference, not something they state.
+
+## Options for a valid version (not started)
+1. Design for the alignment that exists: one disk of ~6 km radius covering both patches (tolerates ~2 km error), and
+   fakes injected with random 2–3 km offsets so placement error is inside the detection rate. Cost: the published
+   29 km² is diluted in a ~110 km² disk (a 2.5 dB patch becomes roughly +0.8 dB), which is near the threshold.
+2. Go to the raw single looks (PDS3 delay-Doppler archive) and map Sif ourselves with proper tie points. Much more
+   work, and the right way.
+3. Estimate the tile-measurement noise separately (shift a tile against itself with known offsets) so the hold-out
+   rule measures alignment, not measurement noise. This is a fairer rule, but it must be fixed before looking again.
+
+Files: `tools/arecibo_sif_test.py` (Run 2 version; Run 1 is in commit history), `output/sif/arecibo_test.png`,
+`output/sif/arecibo_test_chips.png`, `output/sif/arecibo_test.csv`.

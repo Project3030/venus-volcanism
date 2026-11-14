@@ -49,7 +49,7 @@ MAG = np.where(inside & (MW > 0.8), MAG/np.maximum(MW, 1e-6), np.nan)
 def hp(img):                                 # high-passed dB image for matching
     db = 10*np.log10(np.maximum(ndi.gaussian_filter(np.nan_to_num(img, nan=np.nanmedian(img)), 1.5), 1e-6))
     return db - ndi.gaussian_filter(db, 30)
-T, S = 40, 14                                # tile size and search radius (px = km)
+T, S = 30, 14                                # tile size and search radius (px = km)
 def tile_shifts(ref, mov, valid=None):
     """For each tile of ref, the (dr, dc) such that mov[r+dr, c+dc] best matches ref[r, c]."""
     a, b = hp(ref), hp(mov); out = []
@@ -70,17 +70,15 @@ def tile_shifts(ref, mov, valid=None):
                 return 0.0
             out.append((r0+T/2, c0+T/2, i-S+sub(best[:, j], i), j-S+sub(best[i, :], j), best[i, j]))
     return np.array(out)
-def design(r, c):                            # second-order polynomial in position
-    x, y = (c-HALF)/HALF, (r-HALF)/HALF
-    return np.stack([np.ones_like(x), x, y, x*x, x*y, y*y], -1)
-def robust_fit(t):
-    A = design(t[:, 0], t[:, 1]); w = np.ones(len(t)); co = None
-    for _ in range(6):
-        co = [np.linalg.lstsq(A*w[:, None], t[:, k_]*w, rcond=None)[0] for k_ in (2, 3)]
-        res = np.hypot(t[:, 2]-A@co[0], t[:, 3]-A@co[1]); w = (res < max(2.0, 2.5*np.median(res))).astype(float)
-    return co
+from scipy.interpolate import RBFInterpolator
+def robust_fit(t):                           # smoothed thin-plate spline through the tile shifts (Run 2)
+    keep = np.ones(len(t), bool); f = None
+    for _ in range(4):
+        f = RBFInterpolator(t[keep][:, :2], t[keep][:, 2:4], kernel="thin_plate_spline", smoothing=30.0*keep.sum()/100)
+        res = np.hypot(*(t[:, 2:4]-f(t[:, :2])).T); keep = res < max(2.0, 2.5*np.median(res[keep]))
+    return f
 def predict(co, r, c):
-    A = design(np.asarray(r, float), np.asarray(c, float)); return A@co[0], A@co[1]
+    v = co(np.stack([np.asarray(r, float), np.asarray(c, float)], -1)); return v[:, 0], v[:, 1]
 def align(ref, mov, name, valid=None):
     t = tile_shifts(ref, mov, valid); t = t[t[:, 4] > 0.15]
     idx = rng.permutation(len(t)); a, b = t[idx[::2]], t[idx[1::2]]
@@ -103,6 +101,7 @@ for y in YEARS:
 co_m, st_m = align(MAG, P[2017], "2017 -> Magellan C1", valid=np.isfinite(MAG)); stats.append(st_m)
 AL = {y: warp(AL[y], co_m) for y in YEARS}   # everything now on the Magellan-tied grid
 need = [s for s in stats if s["name"].startswith(("1988", "2015", "2017"))]
+OKY = {int(s["name"][:4]): s["within2"] >= 0.90 for s in stats if not s["name"].startswith("2017")}
 VALID = all(s["within2"] >= 0.90 for s in need)
 print("  => alignment", "VALID" if VALID else "NOT VALID by the pre-set rule")
 
@@ -151,6 +150,7 @@ for pi, (pn, (plat, plon, area, amp)) in enumerate(PATCH.items()):
     sec = {}
     for y in AFTER:
         ny = np.array([dS(x[0], (y,)) for x in C])[use]; sec[y] = (dS(sp, (y,)), np.percentile(ny, 99), 100*(ny < dS(sp, (y,))).mean())
+        if not OKY.get(y, True) and y in (2012, 2020): print(f"  secondary {y}: alignment failed the rule, value not used"); 
         print(f"  secondary {y} vs 1988: patch {sec[y][0]:+.2f} dB, threshold {sec[y][1]:+.2f}, percentile {sec[y][2]:.0f}")
     amps = sorted({1, 1.5, 2, 3, 4, amp, amp/2}); det = {}
     for A in amps:
