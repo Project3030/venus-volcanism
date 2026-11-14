@@ -4,7 +4,10 @@ import subprocess, zipfile, os, re, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
 name = "venus_research_2026-11"
+SKIP_NOTES = {"notes/next_session_prompt.md", "notes/volcano update.md"}   # working notes, not for sharing
 def dest(f):
+    base = os.path.basename(f)
+    if base.startswith("stage") or f in SKIP_NOTES: return None             # early exploratory scripts and figures
     if f == "README.md": return f
     if f.startswith(("notes/", "writeups/")): return f
     if f.startswith("output/"):
