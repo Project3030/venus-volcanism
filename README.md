@@ -8,7 +8,8 @@ by comparing NASA Magellan radar images from Cycle 1 (1990–91) and Cycle 3 (19
   `python3 screener4a_fullres.py --target kunapipi`. Settings live in `targets/<name>.toml` (read by `target.py`).
 - `stage*`: early exploratory scripts (July 2026), kept for history.
 - `notes/`: session logs and paper reviews.
-- `writeups/`: four-site summary (`four_targets_summary.md/.pdf`) and the October Kunapipi reports.
+- `writeups/`: false-alarm methods note (`false_alarm_note.md/.pdf`, the current best summary of what the project
+  shows), four-site summary (`four_targets_summary.md/.pdf`) and the October Kunapipi reports.
 - `output/`: Steps 1–3 figures; `output/<target>/`: Step 4 figures and candidate tables.
 
 `data/` is not in git (≈2.7 GB). The scripts download it from NASA PDS and USGS.
