@@ -49,3 +49,42 @@ Threshold = 99th percentile of control ΔS (one-sided, brighter after).
 - A wide disk cannot say which sub-patch changed.
 - This is a second attempt at the same question after an invalid first one. The patch values from the first attempt
   were known when these rules were written.
+
+## Result (one run, no changes after the rules were committed)
+
+**Alignment:** passes the sanity floor. Median held-out residual: 1988→2017 1.08 km, 2015→2017 1.65 km,
+2017→Magellan 0.82 km.
+
+**Controls:** 472 disks, 458 matched (used). Control ΔS: median −0.01 dB, robust σ 0.20 dB, 99th percentile **+0.54 dB**.
+
+**Test disk at the published Sif change:** S = −0.45 (1988), −0.14 (2015), −0.27 (2017) dB.
+**ΔS = +0.24 dB**, below the threshold, at the 88th percentile of controls.
+
+**Fakes** (the change as Magellan measured it, scaled by k):
+
+| k | contrast added (median) | found, with placement error | found, perfect placement |
+|---|---|---|---|
+| 0.5 | +0.36 dB | 15% | 20% |
+| 0.75 | +0.57 dB | 47% | 61% |
+| 1 | +0.79 dB | **75%** | 93% |
+| 1.5 | +1.31 dB | 92% | 100% |
+
+## Verdict by the pre-set rule
+**Not sensitive (75% < 80%) → Arecibo cannot say.** No claim about the Sif change follows from this test.
+
+## Reading it honestly
+- The miss is narrow, and my guess before running ("may be marginal") was right. The rule stands anyway.
+- The measured value (+0.24 dB) sits between "nothing" (0) and "a full-size change" (+0.79 dB). It is about 1.2σ
+  from the first and about 2.7σ from the second, using the control scatter of 0.20 dB. So the data lean away from a
+  full-size, lasting, Arecibo-visible brightening, and do not exclude a half-size one (+0.36 dB). **This lean is
+  not a result**: the test was declared not sensitive, and the Magellan peak overstates the patch mean, so the
+  true expected signal is likely nearer k = 0.5–0.75.
+- Placement error costs about 18 points of detection at k = 1 (93% → 75%). Geometry is still the limiting factor.
+- The standing caveat is unchanged: a flow bright for Magellan need not be bright for Arecibo.
+
+## Where this leaves Arecibo
+With the archive maps as they are, Arecibo can rule out a change roughly 1.5× the Magellan size at Sif, not the
+change as published. To do better the Sif area would have to be re-mapped from the raw single looks with local tie
+points (option 2 in the first note). That is a large job with an uncertain pay-off.
+
+Files: `tools/arecibo_sif_wide.py`, `output/sif/arecibo_wide.png`, `output/sif/arecibo_wide.csv`.

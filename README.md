@@ -32,7 +32,8 @@ A line-strength measure was tested as an extra filter and failed its pre-set tes
 
 **Arecibo check (14 Nov 2026):** Earth-based radar maps from 1988 (before) and 2015/2017 (after) were tested at the
 two published Sif patches with pre-set rules. The test was **invalid**: the maps could not be aligned well enough
-(to each other or to Magellan) for patches 2-3 km in radius. No verdict. See `notes/session_2026-11-10_arecibo_scout.md`
-and `notes/session_2026-11-14_arecibo_sif_test.md`.
+(to each other or to Magellan) for patches 2-3 km in radius. A second version with one 6 km disk was valid but not sensitive enough
+(75% of full-size fakes found; the rule needed 80%), so Arecibo cannot say either way. See `notes/session_2026-11-10_arecibo_scout.md`,
+`notes/session_2026-11-14_arecibo_sif_test.md` and `notes/session_2026-11-14_arecibo_sif_wide.md`.
 
 `tools/build_share.py` rebuilds the sharing zip in `share/` from the files tracked in git.

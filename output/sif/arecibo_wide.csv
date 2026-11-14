@@ -1,0 +1,19 @@
+item,value
+disk_dS_db,0.245
+threshold_db,0.537
+control_sigma_db,0.200
+controls_used,458
+percentile,88.210
+detect_k0.5,0.149
+detect_k0.75,0.470
+detect_k1,0.752
+detect_k1.5,0.917
+detect_perfect_k0.5,0.199
+detect_perfect_k0.75,0.609
+detect_perfect_k1,0.932
+detect_perfect_k1.5,1.000
+align_medres_1988 -> 2017,1.084
+align_medres_2012 -> 2017,13.734
+align_medres_2015 -> 2017,1.650
+align_medres_2020 -> 2017,1.245
+align_medres_2017 -> Magellan C1,0.822
