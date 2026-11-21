@@ -1,0 +1,25 @@
+zone,lat,lon_east,magellan_cycle_look,magellan_inc,status
+ZN000,60.0,0,C3L,35.0,screening zone
+ZN030,44.5,30,C1L,35.0,screening zone
+ZN060,44.5,60,C1L,34.9,screening zone
+ZN090,45.0,90,C1L,35.1,screening zone
+ZN120,45.0,120,C1L,35.1,screening zone
+ZN150,45.0,150,C1L,35.0,screening zone
+ZN180,44.5,180,C1L,35.2,screening zone
+ZN210,45.0,210,C1L,35.2,screening zone
+ZN240,45.0,240,C1L,35.2,screening zone
+ZN270,45.0,270,C1L,35.4,screening zone
+ZN300,44.5,300,C1L,35.2,screening zone
+ZN330,45.5,330,C1L,35.1,screening zone
+ZS000,-27.0,0,C1L,35.0,screening zone
+ZS030,-26.5,30,C1L,35.2,screening zone
+ZS060,-26.5,60,C2L,35.0,screening zone
+ZS090,-27.5,90,C1L,35.0,screening zone
+ZS120,-27.5,120,C1L,35.1,screening zone
+ZS150,,150,,,no Magellan left-look within ±2° of 35° here
+ZS180,-27.5,180,C1L,35.1,screening zone
+ZS210,-29.0,210,C1L,34.0,screening zone
+ZS240,-27.5,240,C1L,35.0,screening zone
+ZS270,-26.5,270,C1L,34.9,screening zone
+ZS300,-27.0,300,C1L,34.9,screening zone
+ZS330,-27.0,330,C3L,34.4,screening zone

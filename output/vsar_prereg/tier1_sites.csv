@@ -1,0 +1,15 @@
+site,item,lat,lon_east,radius_or_area,status,magellan_inc_C1L,magellan_inc_C2L,magellan_inc_C2R,magellan_inc_C3L
+kunapipi,zone,-34.1772,86.3813,150 km,no convincing change in our screen,30.7,nan,25.2,16.3
+niobe,zone,21.25,91.49,100 km,published change (Sulcanese et al. 2024),44.4,nan,24.9,25.2
+niobe,P3 (our #3),21.283,91.502,23.0 km2,patch under test,44.4,nan,24.9,25.2
+niobe,P4 (our #4),21.209,91.581,38.0 km2,patch under test,44.4,nan,24.9,25.2
+niobe,mask centroid,21.301,91.512,45.7 km2,patch under test,44.4,nan,24.9,25.2
+sif,zone,21.7788,351.8484,150 km,published change (Sulcanese et al. 2024),44.5,nan,nan,31.1
+sif,P1 (our #1),21.759,351.269,14.4 km2,patch under test,44.5,nan,nan,31.1
+sif,P2 (our #2),21.679,351.257,27.0 km2,patch under test,44.5,nan,nan,31.1
+sif,mask centroid,21.721,351.264,29.0 km2,patch under test,44.5,nan,nan,31.1
+toci,zone,29.5043,355.3007,119 km,no convincing change in our screen,42.3,nan,nan,33.1
+ctrl_kunapipi,zone,-34.1772,78.25,100 km,Magellan-era control (2026-11-09),30.9,nan,25.2,16.4
+ctrl_niobe,zone,21.25,86.25,100 km,Magellan-era control (2026-11-09),44.4,nan,24.9,25.1
+ctrl_sif,zone,21.7788,347.75,100 km,Magellan-era control (2026-11-09),44.6,nan,nan,31.1
+ctrl_toci,zone,29.5043,351.0,100 km,Magellan-era control (2026-11-09),42.3,nan,nan,33.1

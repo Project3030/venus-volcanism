@@ -1,0 +1,36 @@
+name,kind,lat,lon_east,diameter_km,Cycle 1 left-look incidence,Cycle 2 left-look incidence,Cycle 2 right-look incidence,Cycle 3 left-look incidence,closest_to_angle,closest_diff_deg,pct_of_feature_within_3deg
+Maxwell Montes,VSAR target,65.20,3.30,797,25.2,,,33.0,Cycle 3 left-look,2.0,86
+Alpha Regio,VSAR target,-25.50,0.30,1897,35.0,,,,Cycle 1 left-look,0.0,67
+Eistla Regio,VSAR target,10.50,21.50,8015,45.9,,,25.5,Cycle 3 left-look,9.5,11
+Sif Mons,VSAR target,22.00,352.40,200,44.5,,,31.2,Cycle 3 left-look,3.8,0
+Gula Mons,VSAR target,21.90,359.10,276,44.6,,,31.1,Cycle 3 left-look,3.9,0
+Manatum Tessera,VSAR target,-4.00,64.00,3800,44.3,,24.8,23.9,Cycle 1 left-look,9.3,1
+Ovda Regio,VSAR target,-2.80,85.60,5280,44.6,,24.8,24.0,Cycle 1 left-look,9.6,7
+Aphrodite Terra,VSAR target,-5.80,104.80,10000,43.8,,24.8,23.4,Cycle 1 left-look,8.8,10
+Artemis Corona,VSAR target,-35.00,135.00,2600,30.8,,25.2,16.3,Cycle 1 left-look,4.2,25
+Lada Terra,VSAR target,-62.50,20.00,8615,20.1,,23.7,,Cycle 2 right-look,11.3,8
+Guinevere Planitia,VSAR target,21.90,325.00,7520,44.5,,,,Cycle 1 left-look,9.5,15
+Bell Regio,VSAR target,32.80,51.40,1778,,41.4,,23.5,Cycle 2 left-look,6.4,1
+Tellus Tessera,VSAR target,42.60,76.80,2329,37.1,,25.0,20.9,Cycle 1 left-look,2.1,47
+Niobe Planitia,VSAR target,21.00,112.30,5008,44.4,,24.9,,Cycle 1 left-look,9.4,3
+Dione Regio,VSAR target,-31.50,328.00,2300,,,,31.3,Cycle 3 left-look,3.7,46
+Beta Regio,VSAR target,25.30,282.80,2869,43.4,,,,Cycle 1 left-look,8.4,0
+Thetis Regio,VSAR target,-11.40,129.90,2801,41.7,,,,Cycle 1 left-look,6.7,7
+Tepev Mons,VSAR target,29.00,44.30,301,,42.1,,24.0,Cycle 2 left-look,7.1,0
+Stuart,VSAR target,-30.80,20.20,69,33.0,,,,Cycle 1 left-look,2.0,100
+Adivar,VSAR target,8.90,76.20,30,45.9,,24.8,25.4,Cycle 3 left-look,9.6,0
+Comnena,VSAR target,1.20,343.70,20,45.4,,,,Cycle 1 left-look,10.4,0
+Barton,VSAR target,27.40,337.50,52,42.9,,,,Cycle 1 left-look,7.9,0
+Ushas Mons,VSAR target,-24.30,324.60,413,,,,35.6,Cycle 3 left-look,0.6,100
+Fatua Corona,VSAR target,-16.30,17.70,400,40.0,,,,Cycle 1 left-look,5.0,0
+Bathsheba,VSAR target,-15.10,49.50,32,,40.0,,,Cycle 2 left-look,5.0,0
+Pavlova Corona,VSAR target,14.50,40.00,440,45.6,45.6,,,Cycle 1 left-look,10.6,0
+Xi Wang-mu Tessera,VSAR target,-30.00,62.00,1300,33.2,,,17.5,Cycle 1 left-look,1.8,46
+Aramaiti Corona,VSAR target,-26.30,82.00,350,35.2,,25.1,18.4,Cycle 1 left-look,0.2,100
+Tilli-Hanum Planitia,VSAR target,54.00,120.00,2300,31.1,,,,Cycle 1 left-look,3.9,33
+Haasttse-baad Tessera,VSAR target,6.00,127.00,2600,45.7,,,,Cycle 1 left-look,10.7,0
+Maria Celeste,VSAR target,23.40,140.40,98,43.9,,,25.3,Cycle 1 left-look,8.9,0
+Baltis Vallis,VSAR target,37.30,161.40,6000,38.9,,,22.5,Cycle 1 left-look,3.9,20
+Bereghinya Planitia,VSAR target,28.60,23.60,3900,43.1,,,,Cycle 1 left-look,8.1,11
+Thouris Corona,VSAR target,-6.50,12.90,190,43.7,,,23.4,Cycle 1 left-look,8.7,0
+Navka Planitia,VSAR target,-8.10,317.60,2100,,,,42.8,Cycle 3 left-look,7.8,0

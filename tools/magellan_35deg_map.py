@@ -61,10 +61,11 @@ def xyz(lat, lon):
     la, lo = np.radians(lat), np.radians(lon)
     return np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], -1)
 
-def main():
+def grid(step=1.0):
+    """Incidence (deg) and range resolution (m) on a regular grid for each (cycle, look side)."""
     pts = load()
     combos = sorted({(c, l) for _, c, l, *_ in pts if c in (1, 2, 3) and l in ("l", "r")})
-    lat = np.arange(-89.5, 90, 1.0); lon = np.arange(0.5, 360, 1.0)
+    lat = np.arange(-90 + step / 2, 90, step); lon = np.arange(step / 2, 360, step)
     LA, LO = np.meshgrid(lat, lon, indexing="ij"); cell = xyz(LA.ravel(), LO.ravel())
     maxd = 2 * math.sin(math.radians(1.5) / 2)
     inc, res = {}, {}
@@ -75,6 +76,11 @@ def main():
         ok = np.isfinite(d)
         a = np.full(len(cell), np.nan); a[ok] = np.array([p[5] for p in P])[i[ok]]; inc[cl] = a.reshape(LA.shape)
         b = np.full(len(cell), np.nan); b[ok] = np.array([p[6] for p in P])[i[ok]]; res[cl] = b.reshape(LA.shape)
+    return pts, combos, lat, lon, LA, LO, inc, res
+
+
+def main():
+    pts, combos, lat, lon, LA, LO, inc, res = grid()
     w = np.cos(np.radians(LA))                                             # area weight
     name = lambda cl: f"Cycle {cl[0]} {'left' if cl[1] == 'l' else 'right'}-look"
     print(f"Geometry points {len(pts)}; cycle/look combinations: {', '.join(name(c) for c in combos)}")
