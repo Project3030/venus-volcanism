@@ -1,8 +1,32 @@
-# Venus Volcanism — slope-screened change-detection screener
+# Is Venus erupting? Testing radar "changes" the honest way
 
-Citizen-science project looking for surface changes (possible volcanic activity) on Venus
-by comparing NASA Magellan radar images from Cycle 1 (1990–91) and Cycle 3 (1992).
+A citizen-science project that compares NASA Magellan radar images of Venus taken about 16 months apart (1990 and 1992)
+to look for new lava flows, and then tests how far such "changes" can be trusted.
 
+![Sif Mons and Niobe Planitia: aligned 1990 and 1992 radar images and my corrected change map, with the change areas
+published by Sulcanese et al. (2024) in cyan and my blind screener's candidates in orange](output/paper_mask_compare.png)
+*Blind screener candidates (orange) against the published change areas (cyan) at Sif Mons (top) and Niobe Planitia (bottom).*
+
+## What I found
+- **The screener works on known cases.** Run blind, it re-found both surface changes published by Sulcanese et al.
+  (2024), at Sif Mons and western Niobe Planitia, without being told where to look.
+- **It also "finds" changes where there are none.** On four control plains with no reported change, it flags suspects
+  about as often. Five follow-up tests, each with pass/fail rules written down before measuring, could not tell the
+  published patches apart from those false alarms.
+- **Conclusion:** passing a cycle-to-cycle comparison is not, by itself, evidence of a change. Control ground and
+  planted fake flows belong in any such claim. The methods note
+  [`writeups/false_alarm_note.md`](writeups/false_alarm_note.md) is the best place to start.
+
+## What this project shows
+- **Raw planetary data:** Magellan orbit strips and mosaics from NASA's Planetary Data System, Arecibo radar maps and
+  USGS topography (about 2.7 GB): georeferencing, alignment, speckle noise and viewing-angle effects.
+- **Experimental design:** blind tests, matched control sites, planted fake flows to measure detection limits, and
+  rules fixed before each measurement, including the ones that failed.
+- **Honest reporting:** negative and invalid results are kept and explained, not dropped.
+- **Tools:** Python (NumPy, SciPy, matplotlib). Built with an AI coding assistant (Claude). I chose the questions,
+  designed the tests and controls, and judged the results.
+
+## Project details
 - `screener1_*` – `screener3_*`: global coverage, slope map and target ranking.
 - `screener4a_*` – `screener4g_*`: per-volcano checks. Pick the volcano with `--target`, e.g.
   `python3 screener4a_fullres.py --target kunapipi`. Settings live in `targets/<name>.toml` (read by `target.py`).
