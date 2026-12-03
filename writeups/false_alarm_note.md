@@ -1,6 +1,7 @@
 # How often does a Magellan cycle comparison "find" a change on quiet ground?
 
-*A methods note from a citizen-science project, 14 November 2026. Written with AI assistance (Claude); every number
+*A methods note from a citizen-science project, 14 November 2026, corrected 1 December 2026 (see Corrections).
+Written with AI assistance (Claude); every number
 comes from scripts and session notes in the project repository. Not peer reviewed.*
 
 ## Summary
@@ -9,8 +10,12 @@ comes from scripts and session notes in the project repository. Not peer reviewe
   patches that got brighter or darker. Run blind, it re-found both surface changes published by Sulcanese et al.
   (2024) at Sif Mons and western Niobe Planitia.
 - We then ran the same screener, unchanged, on four control plains where nobody has reported a change. **It found
-  patches that pass every filter there too, at least as often as at the study sites** (2.2 against 0.9 per
-  10,000 km²). The strongest control patch ties the second-strongest published one.
+  patches that pass every filter there too.** Sif and Niobe together give 2.1 survivors per 10,000 km²; their two
+  angle-matched controls give 1.2. Without the four published patches, Sif and Niobe give 1.3.
+- **All four published patches are stronger than every bright survivor in their own matched control** (Sif 8.6σ and
+  7.2σ against 4.3σ; Niobe 8.3σ and 7.7σ against 6.6σ). With one control per site, and a comparison made after the
+  results were known, this is not evidence that the changes are real.
+- The counts depend strongly on the last filter's cutoffs, which are recalculated at each place (see Result 2).
 - We tested five ways to tell the published patches from the control false alarms, each with pass/fail rules written
   down before the measurement. **None works**: three image filters failed, a Cycle 2 check behaves the same on
   control ground, and Earth-based Arecibo radar is not sensitive enough.
@@ -21,7 +26,8 @@ comes from scripts and session notes in the project repository. Not peer reviewe
 
 Magellan imaged most of Venus more than once, but rarely from the same angle. Cycle 3 was flown at a steeper
 viewing angle on purpose, to build stereo topography. At our sites the angle between the radar beam and the vertical
-(the incidence angle) drops by 15° or more between the two cycles. Radar brightness depends strongly on that angle, and
+(the incidence angle) drops between the two cycles by about 19° (Niobe), 14° (Kunapipi), 13° (Sif) and
+9° (Toci). Radar brightness depends strongly on that angle, and
 differently for different kinds of ground. So a brightness difference between cycles has two possible causes: the
 ground changed, or the same ground looks different from a different angle.
 
@@ -41,9 +47,9 @@ Each site is a circle of 100–150 km radius. The steps are the same everywhere:
    classes (grouped by brightness and roughness).
 4. Flag connected patches of at least 9 km² that differ by more than 3σ at 3 km scale, where σ is the site's own
    noise (0.2–0.45 dB).
-5. Reject patches that look like small-scale relief (an east–west bright/dark pair, or a shape or edge score above
-   the 99th percentile of the site's own ground). Thresholds come from planted fake patches, so that most fakes
-   are kept (94% at Niobe).
+5. Reject patches that look like small-scale relief (an east–west bright/dark pair, the same shape in both
+   cycles, or a sharp edge). Shape and edge are scored as percentiles of the place's own ground. Each cutoff is the
+   98th percentile of that score among planted fake patches, so most fakes are kept (94% at Niobe).
 
 A patch that passes all of this is a **survivor**. Planted fake patches of ±3 dB are recovered 80–100% of the time, depending on the site.
 
@@ -53,7 +59,8 @@ At Sif Mons and Niobe Planitia the screener was run without the published locati
 were opened only afterwards.
 
 - **Sif:** our two strongest bright survivors touch the published mask and cover 68% of it.
-- **Niobe:** our only two bright survivors lie 0.2 and 0.4 km from the two largest pieces of the mask.
+- **Niobe:** our only two bright survivors match the two largest pieces of the mask. Their centres are 0.2 and 0.4 km
+  from the nearest mask pixel, less than the patches' own radius (about 3 km). They cover 31% of the mask.
 
 So the screener sees the same signal the paper saw. It says nothing yet about what the signal is.
 
@@ -70,14 +77,42 @@ was run. The screener code and thresholds were frozen.
 | Four control zones | 94,100 km² | 21 | 8 | 2.2 |
 | Controls without the busiest one | 70,200 km² | 6 | 3 | 0.85 |
 
-![Bright survivors at all eight zones, ranked by strength. The four published patches are at the top of the range, but the strongest control patch ties one of them and beats another.](false_alarm_note.png)
+Most of the gap in that table comes from one zone, the Kunapipi control, which gave 15 of the 21 survivors. It was
+viewed at Kunapipi's angles (31° then 16°), so it is not a matched control for Sif or Niobe. The matched comparison is:
 
-Bright survivors ranked by strength: Sif #1 (8.6σ), Niobe #3 (8.3σ), Niobe #4 (7.7σ), **a control patch (7.7σ,
-43 km²)**, Sif #2 (7.2σ), then two more control patches (6.6σ, 6.3σ). Only two of the four published patches are
-stronger than every control patch, by 0.6–0.9σ.
+| | Angles, Cycle 1 / Cycle 3 | Usable ground | Survivors | Bright survivors, peak σ |
+|---|---|---|---|---|
+| Sif | 44.5° / 31° | 39,200 km² | 6 | 8.6 and 7.2 (published), 4.5 |
+| Sif control | same | 28,400 km² | 3 | 4.3 |
+| Niobe | 44.6° / 25° | 14,100 km² | 5 | 8.3 and 7.7 (published) |
+| Niobe control | same | 22,000 km² | 3 | 6.6, 5.2 |
 
-False alarms are not spread evenly. One control zone gave 15 of the 21, most of them in an area about 60 km across.
-Terrain decides the rate.
+Per 10,000 km²: Sif and Niobe 2.1 (11 survivors), their two controls 1.2 (6), Sif and Niobe without the published
+patches 1.3 (7). Area does not add a clear separation: the published patches are 14, 27, 23 and 38 km²; the
+matched control ones are 9, 13 and 14 km².
+
+![Bright survivors by place. At Sif and Niobe the published patches are stronger than every bright survivor in the matched control. The strongest control patch overall is in the Kunapipi control, at different viewing angles.](false_alarm_note.png)
+
+An earlier version of this note said that a control patch "ties" a published one. That patch (7.7σ, 43 km²) is in the
+Kunapipi control, so the comparison mixed viewing angles.
+
+**The counts also depend on the filter cutoffs.** The relief filter sets its cutoffs separately at each place. Kunapipi
+and its control both started with 18 candidates; their own cutoffs left 1 and 15. Applying one place's cutoffs
+(rounded as in the session notes) to all eight places gives, per 10,000 km²:
+
+| Cutoffs from | Study sites | Controls | Controls without the Kunapipi one | Published patches kept |
+|---|---|---|---|---|
+| Kunapipi | 0.2 | 1.6 | 0.6 | 0 of 4 |
+| Toci | 0.7 | 2.0 | 0.7 | 1 of 4 |
+| Sif | 1.6 | 2.6 | 0.9 | 4 of 4 |
+| Niobe | 1.8 | 2.8 | 1.1 | 4 of 4 |
+
+With the Kunapipi control included, the controls are higher under every set. Without it, they are higher under one
+set, about equal under one and lower under two. So we quote no single false-alarm rate. Neither the matched comparison
+nor this check was planned in advance; both are descriptive (`tools/matched_controls_check.py`).
+
+False alarms are also not spread evenly: 9 of the 15 survivors in the Kunapipi control sit in an area about 60 km
+across. Why is an open question.
 
 ## Result 3: five attempts to separate them, none successful
 
@@ -111,14 +146,15 @@ earlier descriptions of ours made the same way (lined ground, strip brightness) 
 
 It does show:
 - A blind, filtered Cycle 1 against Cycle 3 search returns convincing-looking patches on ground with no reported
-  change, at a rate comparable to the study sites.
+  change.
 - Agreement between two independent searches (ours and the published one) shows they see the same signal, not that
   the signal is a surface change.
 - The Cycle 2 argument needs a control before it can carry weight.
 
 It does not show:
 - That the Sif and Niobe changes are not real. Nothing here rules out new lava at either site.
-- A reliable false-alarm rate. There are four controls and 21 events, 15 from one zone.
+- A reliable false-alarm rate. There are four controls and 21 events, 15 from one zone, and only 6 in the two
+  controls matched to Sif and Niobe. The count also moves with the filter cutoffs.
 - That controls are truly unchanged. "No reported change" is the best label available.
 
 ## Suggestions for anyone comparing radar cycles
@@ -132,7 +168,7 @@ These apply to Magellan re-analysis now and to repeat-pass imaging by VERITAS an
 3. **Write the pass/fail rule before the measurement.** Three of our own by-eye explanations failed once measured.
 4. **Give every supporting argument its own control.** Our Cycle 2 check looked like support until it was run on
    quiet ground.
-5. **Same-angle repeats matter most.** Almost all of the difficulty here comes from comparing 45° with 25°.
+5. **Same-angle repeats matter most.** Much of the difficulty here comes from comparing images taken 9–19° apart in angle.
 
 ## Limits of this note
 
@@ -140,8 +176,24 @@ These apply to Magellan re-analysis now and to repeat-pass imaging by VERITAS an
 - The published patches were matched using our survivors and the authors' masks; we did not re-run the authors'
   method on the controls.
 - The Arecibo papers were read partly through automated summaries.
-- Thresholds in the relief filter are set per zone from that zone's own fake-patch test, so they differ slightly.
+- Thresholds in the relief filter are set per zone from that zone's own fake-patch test, and they differ a
+  lot: the shape cutoff runs from the 77th percentile (Kunapipi) to the 99th (Niobe). Survivor counts at different
+  places are therefore not strictly comparable.
+- The failed filter tests in Result 3 scored all 21 control survivors together, 15 of them from the Kunapipi control.
+  They were not repeated on matched controls alone, where 6 survivors would be too few.
 - The author is a novice working with AI tools. Errors are likely; the code and notes are there to be checked.
+
+## Corrections (1 December 2026)
+
+Found while checking an outside review (by another AI model, from a summary only) against the code and tables. No
+screener code, filter or result file was changed.
+
+- The headline "2.2 against 0.9 per 10,000 km²" pooled controls seen at different angles. Matched figures now lead.
+- "The strongest control patch ties the second-strongest published one" compared patches across viewing angles. Withdrawn.
+- "Terrain decides the rate" was not tested. Withdrawn.
+- The angle drop was given as 15° or more at our sites. That is true only of Niobe.
+- The relief filter's cutoffs were described wrongly, and as differing "slightly". They differ a lot.
+- The Niobe overlap (31%) is now stated.
 
 ## Where things are
 

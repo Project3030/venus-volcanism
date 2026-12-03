@@ -6,7 +6,7 @@ folder (`venus-volcanism/`).*
 
 > **Read this first (December 2026).** A later false-alarm test changes how to read this summary. The same screener, run
 > unchanged on four control plains where nobody has reported a change, finds suspects that pass every filter there
-> too, about as often as at Sif Mons and Niobe Planitia. So the "blind successes" below show that the screener can
+> too: on the controls matched to Sif Mons and Niobe Planitia, at about the same rate as on the rest of those two sites. So the "blind successes" below show that the screener can
 > find the published change areas, but passing the screener is not, by itself, evidence of a change. None of five
 > follow-up tests could tell the published patches apart from the control false alarms. The current best summary of
 > what this project shows is the methods note, `false_alarm_note.md` (or `.pdf`), in this folder.
@@ -114,7 +114,7 @@ Test spots matching within 600 m went from 75% to 99% at Niobe and from 35% to 9
 
 ## What this means
 
-- **Update, 9–10 November 2026: suspects also turn up on quiet ground.** On four control plains with no reported change, the same search gave suspects at least as often as at the study sites (2.2 against 0.9 per 10,000 km²), and one is as strong as the second Niobe patch. A suspect that passes every filter is a patch to look at, not evidence of change.
+- **Update, 9–10 November 2026: suspects also turn up on quiet ground.** On control plains with no reported change, the same search also gave suspects. On the two controls viewed at the same angles as Sif and Niobe there were 1.2 per 10,000 km², against 1.3 at Sif and Niobe leaving out the published patches. The published patches are stronger than every bright suspect in their matched control, but with one control per site that is not evidence either way. *(Corrected 1 December 2026: an earlier figure, 2.2 against 0.9, and the claim that a control suspect was as strong as the second Niobe patch both compared ground seen at different viewing angles, and are withdrawn. See `false_alarm_note.md`, Corrections.)* A suspect that passes every filter is a patch to look at, not evidence of change.
 - **The method finds what the paper found.** At both sites where a change has been published, our search found it as its strongest bright result, without help. At Sif and Niobe, our suspects overlap the authors' own published outlines.
 - **Finding the same signal isn't the same as proving lava.** Our search and the paper's detect the same brightness changes. Whether they're new lava or the 1992 viewing angle is still open, and nothing in this project settles it.
 - **"No change" at Kunapipi and Toci is a real result**, because we measured how sensitive each search was. At Toci especially, a clearly brighter or darker new flow of about 20 km² on the ground we checked would very likely have been found.

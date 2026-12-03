@@ -63,11 +63,11 @@ The two hypotheses make different predictions only in a post-1992 image taken **
 | post-1992 image at the **C3 angle** vs C3 (1992) | no difference | no difference |
 
 So:
-- **T1-decisive:** needs a VSAR image at Sif within ±3° of 44.5° (Niobe 44.4°), looking left. If one exists, it is
+- **T1-decisive:** needs a VSAR image at Sif within ±3° of 44.5° (Niobe 44.4°), looking left *[±2°: see amendment A1]*. If one exists, it is
   compared with C1. **Statistic:** disk-minus-ring contrast change (disk = the mask-centroid disk of the published
   area; ring 2–8 km outside it), against the same statistic on all disks within the first 4 imaged ranked controls
   for C1. **Threshold:** 99.5th percentile of control disks (two primary tests, Sif and Niobe, so 1% split in two).
-  - Sensitive and above threshold → **supports a real, lasting change.** Then check P1/P2 (P3/P4) separately and
+  - Sensitive and above threshold → **supports a real, lasting change** *[since 1990; date limits in A2]*. Then check P1/P2 (P3/P4) separately and
     look for an artefact (strip edges, data gaps) before saying more.
   - Sensitive and below → **no lasting change of the published size and brightness.**
   - Not sensitive → cannot say.
@@ -116,4 +116,26 @@ A left-looking VSAR image of Sif Mons (21.7°N, 351.3°E) at about 44.5° incide
 question than any amount of 35° data. Worth raising with the VSAR team or through VEXAG, by KT, if KT wishes.
 
 ## Amendment log
-(none yet)
+The original wording above is kept; where an amendment differs, the amendment applies.
+
+**A1 — 1 December 2026: the decisive test needs ±2°, not ±3°.** Before launch; no VSAR data exist.
+- *Reason:* section 2 says only matched comparisons (≤ 2°, same side) can support a claim of change, but T1-decisive
+  allowed ±3°. The two rules contradict each other.
+- *Rule:* T1-decisive needs a left-looking VSAR image within ±2° of the Cycle 1 angle (Sif 44.5°, so 42.5–46.5°;
+  Niobe 44.4°, so 42.4–46.4°). An image more than 2° and up to 5° away is **near**: reported, no verdict. The stricter
+  number was chosen because it can only make a claim harder to reach.
+
+**A2 — 1 December 2026: a difference from 1990 does not date the change.** Before launch; no VSAR data exist.
+- *Reason:* T1 treated "different from Cycle 1" as if it meant "new lava in 1990–92". A change at any time between
+  1990 and the VSAR image would look the same. The published claim is specifically 1990–92.
+- *Rule:* a sensitive, above-threshold T1-decisive result is reported as "a real, lasting change since 1990". It is
+  also called **consistent with the published 1990–92 change** only if T1-consistency at that site (VSAR vs C3) is
+  matched (≤ 2°), valid and sensitive, and shows no change: the same disk statistic, two-sided, inside the 0.5th–99.5th
+  percentile of the first 4 imaged ranked controls for C3.
+  - VSAR vs C3 outside that range → part or all of the change may be after 1992; the date is not determined.
+  - VSAR vs C3 missing, not matched, invalid or not sensitive → the date is not determined.
+- *Also:* a below-threshold result says no such change **is visible now**. It does not prove that none happened in
+  1990–92, because weathering or later burial over ~38 years could have erased the contrast. Write-ups must say so.
+- *Consequence for section 8:* a Cycle 1-angle image decides between "lasting change since 1990" and "angle effect". Dating
+  the change also needs an image near the Cycle 3 angle (Sif 31.1°, Niobe 25.2°). At VSAR's proposed 35° Sif is
+  3.9° off and Niobe 9.8° off, so neither would be matched.
