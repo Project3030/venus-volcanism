@@ -4,6 +4,13 @@
 Plain-language version, with the key numbers at the end. Scripts, session notes and all figures are in the project
 folder (`venus-volcanism/`).*
 
+> **Read this first (December 2026).** A later false-alarm test changes how to read this summary. The same screener, run
+> unchanged on four control plains where nobody has reported a change, finds suspects that pass every filter there
+> too, about as often as at Sif Mons and Niobe Planitia. So the "blind successes" below show that the screener can
+> find the published change areas, but passing the screener is not, by itself, evidence of a change. None of five
+> follow-up tests could tell the published patches apart from the control false alarms. The current best summary of
+> what this project shows is the methods note, `false_alarm_note.md` (or `.pdf`), in this folder.
+
 ## The short version
 
 We compared NASA Magellan radar pictures of four places on Venus, taken about 16 months apart, looking for new lava flows.
