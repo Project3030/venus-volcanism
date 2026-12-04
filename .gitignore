@@ -7,3 +7,7 @@ __pycache__/
 *.pyc
 .DS_Store
 .ipynb_checkpoints/
+# AI session handoff notes (working files, kept locally only)
+notes/next_session_prompt.md
+notes/volcano update.md
+notes/session_2026-07-27_claude_code.md

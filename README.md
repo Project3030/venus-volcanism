@@ -31,7 +31,7 @@ published by Sulcanese et al. (2024) in cyan and my blind screener's candidates 
 - `screener4a_*` – `screener4g_*`: per-volcano checks. Pick the volcano with `--target`, e.g.
   `python3 screener4a_fullres.py --target kunapipi`. Settings live in `targets/<name>.toml` (read by `target.py`).
 - `stage*`: early exploratory scripts (July 2026), kept for history.
-- `notes/`: session logs and paper reviews.
+- `notes/`: dated lab-notebook entries (the rules written before each test, then the results) and paper reviews.
 - `writeups/`: false-alarm methods note (`false_alarm_note.md/.pdf`, the current best summary of what the project
   shows), four-site summary (`four_targets_summary.md/.pdf`) and the October Kunapipi reports.
 - `output/`: Steps 1–3 figures; `output/<target>/`: Step 4 figures and candidate tables.
